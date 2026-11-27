@@ -1,3 +1,4 @@
+import pytest
 from test_token_labels import Tokenizer
 
 from wll.protocol import Episode, Step, Task
@@ -41,3 +42,32 @@ def test_error_mention_in_an_ordinary_observation_does_not_discard_valid_action(
                       [Step("print(log)", "The log contains the phrase Execution failed.")],
                       True, "completed")
     assert len(export_first_attempt_examples([episode])) == 1
+
+
+def test_native_json_api_failure_is_retained_as_context_and_excluded_as_target():
+    failed = Step('{"name":"spotify__login","arguments":{}}',
+                  '{"ok":false,"error_type":"ObservedAPIError",'
+                  '"message":"Invalid credentials","status_code":401}')
+    corrected = Step('{"name":"spotify__login","arguments":{"password":"synthetic"}}',
+                     '{"ok":true,"result":{"access_token":"synthetic"}}')
+    episode = Episode(Task("synthetic_1", "synthetic", "train", "Synthetic login"),
+                      "test-double", 17, [failed, corrected], True, "completed",
+                      metadata={"prompt_version": "native-json-v1"})
+    rows = export_first_attempt_examples([episode])
+    assert [row["step_index"] for row in rows] == [1]
+    assert rows[0]["messages"][-2]["content"] == failed.observation
+
+
+@pytest.mark.parametrize("prompt_version", ["ticket-json-v1", "ticket-json-v2"])
+def test_rejected_nonjson_tool_action_is_context_only_after_successful_correction(prompt_version):
+    failed = Step("Please update the ticket.",
+                  '{"ok":false,"error":{"code":"invalid_arguments"}}')
+    corrected = Step('{"name":"ticket_get","arguments":{"ticket_id":"synthetic"}}',
+                     '{"ok":true,"result":{"ticket_id":"synthetic"}}')
+    episode = Episode(
+        Task("synthetic_1", "synthetic", "train", "Synthetic ticket"), "test-double",
+        17, [failed, corrected], True, "completed",
+        metadata={"prompt_version": prompt_version})
+    rows = export_first_attempt_examples([episode])
+    assert [row["step_index"] for row in rows] == [1]
+    assert rows[0]["messages"][-2]["content"] == failed.observation

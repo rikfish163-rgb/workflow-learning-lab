@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from scripts import native_appworld_worker_client as worker_client
 from scripts import native_experience_utility_registration_001 as registration
 from scripts import run_native_experience_utility_001 as runner
 from scripts.native_appworld_worker_client import _decode, _encode
@@ -392,6 +393,7 @@ def test_episode_entry_uses_same_seed_budget_and_exact_memory_without_replay(mon
 
     monkeypatch.setattr(core, 'run_task', execute)
     monkeypatch.setattr(core, 'PRIVATE_STATE_ROOT', tmp_path)
+    monkeypatch.setattr(worker_client, 'PRIVATE_STATE_ROOT', tmp_path)
     monkeypatch.setattr(core.socket, 'gethostname', lambda: 'amax')
     monkeypatch.setenv('CUDA_VISIBLE_DEVICES', '')
     monkeypatch.setattr(controller, '_CORE', core)

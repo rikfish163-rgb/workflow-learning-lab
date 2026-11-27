@@ -1,0 +1,9 @@
+# Optional inference environment for the RTX 4090 runtime.
+vllm==0.34.0
+vllm-bnb-plugin==0.0.3
+torch==2.14.0
+transformers==5.18.0
+peft==0.21.0
+accelerate==1.15.0
+bitsandbytes==0.50.2
+safetensors==0.8.0

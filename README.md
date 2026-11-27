@@ -59,3 +59,29 @@ CUDA_VISIBLE_DEVICES= PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q
 此仓库提供实现、合成测试和汇总说明。AppWorld 受保护任务内容、原始交互轨迹、凭据及模型权重另行管理。完整实验依赖的私有登记输入和模型资产未打包。
 
 最新研究状态见 [实验结果](docs/RESULTS.md)。自编与官方研究的聚合终态保存在 [evidence](evidence)。
+
+新环境的基线登记、合成演示、聚合审计和可选 FastAPI/Prometheus 报告入口见
+[基线评测说明](docs/BENCHMARK.md)。2026-11-21 的岗位调研与项目优化对照见
+[招聘与项目对照](docs/CAREER_PROJECT_ALIGNMENT_2026-11-21.md)。
+4090 服务器的资产盘点、单卡训练配方、四臂实验和三周交付安排见
+[4090 优化与训练计划](docs/PROJECT_PLAN_4090_2026-11-21.md)。
+工单工具、MCP、文档检索、9B 服务与训练登记的实施记录和命令见
+[4090 工单 Agent 实施记录](docs/EXECUTION_4090_2026-11-22.md)。
+
+第二轮已完成 355 条核验目标的 9B QLoRA 和合成业务独立四臂评测。
+96 次首试取得 94 份评分，adapter 两臂各成功 18/24，记忆配对净收益为 0，
+场景聚类区间及错误完成记录见
+[项目强化实施记录](docs/EXECUTION_STRENGTHENING_4090_2026-11-22.md)。
+真实 BGE/RRF 与拒答测量、官方 MCP 客户端、持久化工作流服务和推理压测入口见
+[文档检索](docs/RETRIEVAL.md) · [MCP 客户端](docs/MCP_CLIENT.md) ·
+[工作流 API](docs/WORKFLOW_API.md) · [推理测量](docs/INFERENCE_BENCHMARK.md)。
+
+2026-11-25 岗位导向收尾已完成三个同预算 QLoRA 候选，各 50 次更新并通过 fresh reload；
+rank8 的 native vLLM 加载核对了 88 个融合模块和 304 个 BF16 LoRA tensor。
+训练校准分母仅为六条历史的 177 个目标 token，尚未据此选择独立任务赢家。
+正常入口的真实 BGE 校准重现 0.614 阈值，仍有 5/8 训练无支持返回；MCP 完整业务
+闭环和 54/54 流式 measurement、9/9 warmup 已验收。联合 v3+JSON 候选的开发首试
+为 5/8，弱于 v2 的 7/8，因此不作为推荐配置。全量回归为 2718 passed、1 skipped。
+参数、实际负载差异、失败成本和范围见
+[本轮优化计划](docs/PROJECT_OPTIMIZATION_2026-11-25.md) ·
+[实施与验证结果](docs/EXECUTION_OPTIMIZATION_2026-11-25.md)。

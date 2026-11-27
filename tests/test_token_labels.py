@@ -48,3 +48,23 @@ def test_modern_tokenizer_mapping_default_does_not_break_label_boundary():
     result = encode_target(Modern(), [{"role": "user", "content": "task"},
                                      {"role": "assistant", "content": "answer"}], 1000)
     assert bytes(x for x in result["labels"] if x != -100).decode() == "answer</end>"
+
+
+def test_nonthinking_setting_is_shared_by_prefix_and_target_encoding():
+    class ThinkingTokenizer(Tokenizer):
+        calls = []
+
+        def apply_chat_template(self, messages, tokenize, add_generation_prompt,
+                                return_dict=False, enable_thinking=True):
+            self.calls.append(enable_thinking)
+            return super().apply_chat_template(
+                messages, tokenize, add_generation_prompt, return_dict=return_dict)
+
+    tokenizer = ThinkingTokenizer()
+    result = encode_target(
+        tokenizer, [{"role": "user", "content": "task"},
+                    {"role": "assistant", "content": '{"name":"tool","arguments":{}}'}],
+        1000, enable_thinking=False)
+    assert tokenizer.calls == [False, False]
+    assert bytes(x for x in result["labels"] if x != -100).decode() == (
+        '{"name":"tool","arguments":{}}</end>')

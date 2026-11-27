@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "corpus_id": "ticket-retrieval-documents-001",
+  "documents": [
+    {
+      "doc_id": "ticketdesk-query-readonly",
+      "source": "synthetic://ticketdesk/product-reference/query-readonly",
+      "version": "1.0",
+      "text": "Synthetic TicketDesk product reference. business_query accepts one read-only SQL statement for the current tenant's customers and tickets. SQL writes and multiple statements are outside this query interface.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {"product": "ticketdesk", "api_version": "v1"},
+      "valid_from": "2026-01-01",
+      "expires_at": "2027-01-01"
+    },
+    {
+      "doc_id": "ticketdesk-query-parameters",
+      "source": "synthetic://ticketdesk/product-reference/query-parameters",
+      "version": "1.0",
+      "text": "Synthetic TicketDesk product reference. business_query uses parameters to bind values in the read-only SQL statement. The SQL statement and its bound parameters are separate request fields.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {"product": "ticketdesk", "api_version": "v1"},
+      "valid_from": "2026-01-01",
+      "expires_at": "2027-01-01"
+    },
+    {
+      "doc_id": "ticketdesk-query-budget",
+      "source": "synthetic://ticketdesk/product-reference/query-budget",
+      "version": "1.0",
+      "text": "Synthetic TicketDesk product reference. business_query defaults max_rows to 50 and accepts a maximum of 100. A query that exceeds the returned-row budget or execution budget returns query_limit_exceeded.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {"product": "ticketdesk", "api_version": "v1"},
+      "valid_from": "2026-01-01",
+      "expires_at": "2027-01-01"
+    },
+    {
+      "doc_id": "ticketdesk-pagination",
+      "source": "synthetic://ticketdesk/product-reference/pagination",
+      "version": "1.0",
+      "text": "Synthetic TicketDesk product reference, archived wording. Pagination in business_query requires an explicit SQL LIMIT and a stable ordering condition. Specify ordering to make successive pages reproducible.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {"product": "ticketdesk", "api_version": "v1"},
+      "valid_from": "2026-01-01",
+      "expires_at": "2026-09-01"
+    },
+    {
+      "doc_id": "ticketdesk-pagination",
+      "source": "synthetic://ticketdesk/product-reference/pagination",
+      "version": "1.1",
+      "text": "Synthetic TicketDesk product reference. Pagination in business_query requires an explicit SQL LIMIT and a stable ordering condition. Stable sorting makes successive pages reproducible.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {"product": "ticketdesk", "api_version": "v1"},
+      "valid_from": "2026-09-01",
+      "expires_at": "2027-01-01"
+    },
+    {
+      "doc_id": "ticketdesk-query-response",
+      "source": "synthetic://ticketdesk/product-reference/query-response",
+      "version": "1.0",
+      "text": "Synthetic TicketDesk product reference. A successful business_query response contains columns, rows, and row_count. These fields describe the returned table and the number of returned records.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {"product": "ticketdesk", "api_version": "v1"},
+      "valid_from": "2026-01-01",
+      "expires_at": "2027-01-01"
+    },
+    {
+      "doc_id": "ticketdesk-read-permissions",
+      "source": "synthetic://ticketdesk/product-reference/read-permissions",
+      "version": "1.0",
+      "text": "Synthetic TicketDesk product reference. ticket_get and ticket_readback require ticket:read. business_query requires business:read. Missing authorization returns permission_denied.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {"product": "ticketdesk", "api_version": "v1"},
+      "valid_from": "2026-01-01",
+      "expires_at": "2027-01-01"
+    },
+    {
+      "doc_id": "ticketdesk-write-permission",
+      "source": "synthetic://ticketdesk/product-reference/write-permission",
+      "version": "1.0",
+      "text": "Synthetic TicketDesk product reference. Writing a ticket requires ticket:write. A request with a missing write permission returns permission_denied.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {"product": "ticketdesk", "api_version": "v1"},
+      "valid_from": "2026-01-01",
+      "expires_at": "2027-01-01"
+    },
+    {
+      "doc_id": "ticketdesk-tenant-binding",
+      "source": "synthetic://ticketdesk/product-reference/tenant-binding",
+      "version": "1.0",
+      "text": "Synthetic TicketDesk product reference. The trusted entry point binds tenant_id and the caller's permission set. Tool arguments cannot switch the current tenant. Reads and writes remain scoped to that bound tenant.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {"product": "ticketdesk", "api_version": "v1"},
+      "valid_from": "2026-01-01",
+      "expires_at": "2027-01-01"
+    },
+    {
+      "doc_id": "ticketdesk-update-contract",
+      "source": "synthetic://ticketdesk/product-reference/update-contract",
+      "version": "1.0",
+      "text": "Synthetic TicketDesk product reference. ticket_update requires ticket_id, expected_version, request_id, and patch. The ticket version and the returned write receipt provide provenance for the update.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {"product": "ticketdesk", "api_version": "v1"},
+      "valid_from": "2026-01-01",
+      "expires_at": "2027-01-01"
+    },
+    {
+      "doc_id": "ticketdesk-idempotent-retries",
+      "source": "synthetic://ticketdesk/product-reference/idempotent-retries",
+      "version": "1.0",
+      "text": "Synthetic TicketDesk product reference. Retrying ticket_update with the same request_id and the same payload returns the original submission receipt. This idempotent retry identifies the original committed write.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {"product": "ticketdesk", "api_version": "v1"},
+      "valid_from": "2026-01-01",
+      "expires_at": "2027-01-01"
+    },
+    {
+      "doc_id": "ticketdesk-idempotency-conflicts",
+      "source": "synthetic://ticketdesk/product-reference/idempotency-conflicts",
+      "version": "1.0",
+      "text": "Synthetic TicketDesk product reference. Reusing a ticket_update request_id with a different payload returns idempotency_conflict. An existing request identifier therefore cannot name a different proposed write.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {"product": "ticketdesk", "api_version": "v1"},
+      "valid_from": "2026-01-01",
+      "expires_at": "2027-01-01"
+    },
+    {
+      "doc_id": "ticketdesk-readback-audit",
+      "source": "synthetic://ticketdesk/product-reference/readback-audit",
+      "version": "1.0",
+      "text": "Synthetic TicketDesk product reference. ticket_readback returns the record captured at submission, the current record, and matches_committed_version. The write receipt and these readback fields support auditing the committed ticket version.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {"product": "ticketdesk", "api_version": "v1"},
+      "valid_from": "2026-01-01",
+      "expires_at": "2027-01-01"
+    }
+  ]
+}

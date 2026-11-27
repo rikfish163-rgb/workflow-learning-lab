@@ -1,0 +1,413 @@
+{
+  "retrieved_on": "2026-11-21",
+  "workstream": "B",
+  "sources_reviewed": 75,
+  "search_calls": 5,
+  "fetched_urls_count": 14,
+  "jobs": [
+    {
+      "url": "https://job.xiaohongshu.com/campus/intern/theme/position/21231",
+      "title": "AI Agent 研发实习生-引擎架构",
+      "employer": "小红书",
+      "location": "北京",
+      "degree": "本科及以上在读",
+      "graduation_year": null,
+      "employment_type": "实习",
+      "recruiting_dates": {
+        "posted_on": null,
+        "updated_on": null,
+        "application_start": null,
+        "application_end": null
+      },
+      "availability": {
+        "status": "unknown",
+        "note": "正文未给出招聘起止日期或明确的当前在招状态。"
+      },
+      "requirements": [
+        "职责涵盖企业级 Agent 框架的运行时、工作流、工具接口、记忆和评测能力建设。",
+        "职责包括将代码、日志、监控指标、Trace 和业务信息接入工具，并用任务完成率与采纳率跟踪效果。",
+        "每周能够稳定实习至少 4 天。",
+        "Java、Python、Go、C++ 中至少一门语言具备扎实的工程基础。",
+        "关注后端、分布式系统、稳定性、可观测性和自动化，对 Agent、工具调用、RAG 与工作流感兴趣。",
+        "实际开发过 AI 工具、Agent 原型、自动化脚本或其他工程项目，具备拆解问题与推进交付的能力。"
+      ],
+      "preferred": [
+        "能够连续实习至少 6 个月。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "company_official_careers"
+    },
+    {
+      "url": "https://www.nowcoder.com/jobs/detail/453149",
+      "title": "AI智能体工程师（实习）",
+      "employer": "彩讯科技股份有限公司",
+      "location": "广州、北京",
+      "degree": "本科及以上",
+      "graduation_year": "2027",
+      "employment_type": "实习，可转正",
+      "recruiting_dates": {
+        "posted_on": null,
+        "updated_on": null,
+        "application_start": "2026-07-01",
+        "application_end": "2027-05-31"
+      },
+      "availability": {
+        "status": "within_posted_window",
+        "note": "公布的投递期包含检索日 2026-11-21，实际在招状态未核实。"
+      },
+      "requirements": [
+        "职责涉及 ReAct 或 LangGraph 智能体规划、单体与多智能体执行、工具调用及故障恢复。",
+        "职责包括开发 MCP 工具接口、RAG 与分层记忆、Agent 评估和 A/B 实验，并用 vLLM 或 TensorRT-LLM 完成部署。",
+        "2027 届，计算机、人工智能、软件工程、数学等相关专业。",
+        "每周到岗 4 天，实习至少 3 个月。",
+        "Python 能力达到精通水平，并熟悉 Go、Java、C++ 中至少一种，算法与数据结构基础扎实。",
+        "掌握 LangChain、LangGraph、CrewAI、AutoGen、Dify 中至少一个 Agent 框架。",
+        "理解 Transformer、注意力与 RLHF 的基础原理，了解提示词工程。"
+      ],
+      "preferred": [
+        "接触过向量数据库、RAG 或 LoRA、QLoRA 微调。",
+        "有顶会论文、开源贡献、完整 Agent 项目或大型企业 AI 实习经历。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "nowcoder_employer_posted"
+    },
+    {
+      "url": "https://www.nowcoder.com/jobs/detail/460518",
+      "title": "Agent Framework / 智能体工程师",
+      "employer": "华为技术有限公司",
+      "location": "深圳",
+      "degree": "本科（页面学历标签，任职正文未进一步限定学历）",
+      "graduation_year": "2027",
+      "employment_type": "校园招聘",
+      "recruiting_dates": {
+        "posted_on": null,
+        "updated_on": null,
+        "application_start": "2026-08-17",
+        "application_end": "2026-09-30"
+      },
+      "availability": {
+        "status": "past_posted_deadline",
+        "note": "公布的截止日期早于 2026-11-21。页面仍附带即将截止提示，依据明确日期记录为已过公布截止日，后续延长情况未知。"
+      },
+      "requirements": [
+        "职责覆盖 Agent 框架、Runtime 与 Harness、任务规划、MCP 工具调用、上下文和记忆、多智能体协作及执行状态管理。",
+        "职责还包括推理性能、安全权限、评测与可观测性，以及 Data Agent 框架开发。",
+        "计算机、人工智能或软件工程等相关专业，数据结构、操作系统、网络与编程基础扎实。",
+        "能够使用 Python、Java、C++、Go 中任一种语言。",
+        "关注 Agent、LLM 与 AI Infra，具备工程实现能力并愿意研究 AI 原理。"
+      ],
+      "preferred": [
+        "具备 Agent、LLM 或开源项目实践。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "nowcoder_employer_posted"
+    },
+    {
+      "url": "https://www.nowcoder.com/jobs/detail/463597",
+      "title": "云原生研发工程师（AI Agent方向）（2027届秋招）",
+      "employer": "携程",
+      "location": "上海",
+      "degree": "本科、硕士或博士（招聘对象正文，页头学历标签为不限）",
+      "graduation_year": "2026-09 至 2027-08（岗位标示2027届秋招）",
+      "employment_type": "校园招聘",
+      "recruiting_dates": {
+        "posted_on": null,
+        "updated_on": null,
+        "application_start": "2026-08-24",
+        "application_end": "2026-12-31"
+      },
+      "availability": {
+        "status": "within_posted_window",
+        "note": "公布的投递期包含检索日 2026-11-21，实际在招状态未核实。"
+      },
+      "requirements": [
+        "职责涉及 AI Agent 交付平台、流程编排、Harness 版本迭代、工具封装适配、链路调试与性能诊断。",
+        "最高学历毕业时间须在 2026 年 9 月至 2027 年 8 月，毕业后没有全职工作经历。大陆毕业日期依据毕业证，其他地区依据教育部学位认证。",
+        "熟练进行 Python 或 Go 后端开发，具备完整项目实践与异步开发基础，能够独立编码和排查问题。",
+        "了解 CrewAI、LangChain、LangGraph、Pi 中至少一种 Agent 框架。",
+        "掌握 MCP、RAG、记忆、Skills、Agent Loop 和 Tool Calling 等机制，了解大模型应用的常见优化问题。",
+        "了解 CI/CD、Git 和 PaaS 基础，具备技术文档编写、需求理解与跨团队协作能力。"
+      ],
+      "preferred": [
+        "做过 Agent 框架二次开发或定制工作流。",
+        "有容器、应用部署或运行环境维护经验。",
+        "有 Agent、大模型应用或智能体编排项目实践。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "nowcoder_employer_posted"
+    },
+    {
+      "url": "https://www.nowcoder.com/jobs/detail/460086",
+      "title": "AI 平台开发工程师",
+      "employer": "三七互娱网络科技集团股份有限公司",
+      "location": "广州",
+      "degree": "本科及以上（任职正文，页头学历标签为不限）",
+      "graduation_year": "2027",
+      "employment_type": "校园招聘",
+      "recruiting_dates": {
+        "posted_on": null,
+        "updated_on": null,
+        "application_start": "2026-08-13",
+        "application_end": "2026-11-30"
+      },
+      "availability": {
+        "status": "within_posted_window",
+        "note": "公布的投递期包含检索日 2026-11-21，实际在招状态未核实。"
+      },
+      "requirements": [
+        "职责覆盖分布式 Agent 运行平台、Harness、执行追踪、异常恢复和人工介入，以及 AI 知识库。",
+        "职责包括模型网关的统一接入、路由、流控、用量计费与监控，以及 LLMOps 训练、评测、发布、部署和推理平台。",
+        "计算机基础与软件工程知识扎实，理解算法、操作系统、网络和数据库，并重视代码质量。",
+        "Python、Java、Go、C++、Rust 中至少一种语言可独立完成模块设计、开发与调试。",
+        "理解服务端及分布式系统基础，了解缓存、消息队列、调度、并发、容错、服务治理和可观测性。",
+        "了解语言模型、提示词和上下文工程、RAG、工具调用、结构化输出及模型评测。",
+        "理解智能体规划、工具选择、反馈、重试、终止条件与多智能体协作。",
+        "具备自主学习、问题定位、技术方案表达和产品算法工程团队协作能力。"
+      ],
+      "preferred": [
+        "计算机、软件工程、电子信息、人工智能、数学或相关专业背景。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "nowcoder_employer_posted"
+    },
+    {
+      "url": "https://job.xiaohongshu.com/campus/position/22060",
+      "title": "【2027校招】大模型平台全栈研发工程师",
+      "employer": "小红书",
+      "location": "北京、上海、杭州",
+      "degree": "本科及以上应届毕业生",
+      "graduation_year": "2027",
+      "employment_type": "校园招聘",
+      "recruiting_dates": {
+        "posted_on": null,
+        "updated_on": null,
+        "application_start": null,
+        "application_end": null
+      },
+      "availability": {
+        "status": "unknown",
+        "note": "正文明确所属2027校园招聘项目，未给出招聘起止日期或明确的当前在招状态。"
+      },
+      "requirements": [
+        "职责覆盖模型训练、压缩、在线推理与评测平台，以及训练调度、运行检查、监控、容错和资源治理。",
+        "职责包括多机推理部署、Prefill-Decode 分离、KV Cache 路由、伸缩与流量治理，以及 Agentic 任务系统、故障诊断与平台可观测性。",
+        "计算机、软件工程、人工智能、自动化或数学等相关专业应届毕业。",
+        "Go、Java、Python、C++ 中至少一门语言基础扎实，理解算法、操作系统和网络。",
+        "具备服务端开发能力，了解分布式系统、微服务、并发、缓存、消息队列和数据存储。",
+        "能结合日志、指标、调用链与告警分析系统故障。",
+        "了解 Agent 与大模型基本链路，对工具调用、RAG、规划、工作流或 MCP 有认知或实践。",
+        "能够在 Linux 下开发，使用 Git、Shell 和 Docker，具备工程质量与团队协作意识。"
+      ],
+      "preferred": [
+        "实践过 PyTorch、DeepSpeed、Megatron、vLLM、SGLang 或 TensorRT-LLM 的接入、部署或平台开发。",
+        "落地过 Agent、问答系统、运维诊断助手或其他 AI 应用。",
+        "了解 Agent 评测、提示词与上下文工程、记忆、幻觉治理或工具可靠性优化。",
+        "有分布式服务、任务调度、多租户平台项目，以及 Kubernetes、工作流、服务发现、负载均衡、伸缩、限流熔断或灰度发布实践。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "company_official_careers"
+    },
+    {
+      "url": "https://www.deepexi.com/join-us/campus/c4",
+      "title": "大模型开发工程师（Infra方向）",
+      "employer": "滴普科技",
+      "location": "北京",
+      "degree": "本科及以上",
+      "graduation_year": "2027",
+      "employment_type": "校园招聘",
+      "recruiting_dates": {
+        "posted_on": null,
+        "updated_on": null,
+        "application_start": null,
+        "application_end": null
+      },
+      "availability": {
+        "status": "unknown",
+        "note": "正文未给出招聘起止日期或明确的当前在招状态。"
+      },
+      "requirements": [
+        "职责涉及模型推理基础设施、SGLang/vLLM/TensorRT-LLM 部署适配与压测，以及单机和多机多卡服务。",
+        "职责包括请求调度、连续批处理、KV/Prefix 缓存、量化、投机解码和显存优化，以及 TP、PP、DP、EP 并行方案实践。",
+        "职责包括 CUDA/NCCL、OOM 与长尾时延故障排查，并建设监控、日志、告警和容量评估，分析 TTFT、TPOT、tokens/s、并发、GPU 利用率及单位 token 成本。",
+        "2027 届，计算机、软件工程、人工智能或电子信息等相关专业。",
+        "算法、操作系统与网络基础扎实，熟悉 Python 或 C++，使用过 Shell 脚本。",
+        "了解 SGLang、vLLM、TensorRT-LLM 中至少一种框架，对 GPU 计算、推理和分布式系统感兴趣。",
+        "具备性能数据分析、动手排查、持续学习与沟通协作能力。"
+      ],
+      "preferred": [],
+      "evidence_status": "full_text_verified",
+      "source_type": "company_official_careers"
+    },
+    {
+      "url": "https://campus-talent.alibaba.com/campus/position/199905320001?deptCodes=",
+      "title": "面向 AI Coding 的下一代高性能推理引擎与智能成本治理体系-阿里星",
+      "employer": "阿里巴巴集团",
+      "location": null,
+      "degree": "硕士及以上",
+      "graduation_year": "2026-10-31 至 2027-10-30（2027届实习项目）",
+      "employment_type": "实习（阿里星，2027届）",
+      "recruiting_dates": {
+        "posted_on": null,
+        "updated_on": "2026-06-22",
+        "application_start": null,
+        "application_end": null
+      },
+      "availability": {
+        "status": "unknown",
+        "note": "页面给出更新时间和毕业日期范围，未给出投递截止日期或明确的当前在招状态。工作城市字段未给出具体城市。"
+      },
+      "requirements": [
+        "职责涉及多模态与 LLM 推理服务、模型调度、容错和弹性伸缩，以及 GPU 资源复用和单位推理成本优化。",
+        "职责包括模型资源可视化与成本治理、多 Region 网关和服务架构、SRE 监控、自动化运维及容量管理。",
+        "计算机科学、软件工程或相关专业，硕士及以上学历。",
+        "精通 Go 或 Java 至少一种语言，具备规范的编码和工程实践。",
+        "主导过复杂分布式系统的架构与落地，掌握服务化设计、弹性调度、成本策略和容灾方案。",
+        "了解多 Region 架构，实践过服务网格、全链路监控、混沌工程、容量规划与故障自愈，并熟悉 K8s 部署优化。",
+        "熟悉 AIOps 技术体系。"
+      ],
+      "preferred": [
+        "有大模型服务平台、推理系统或分布式系统工程经验。",
+        "开发过 Agent 框架，主导过高并发架构优化或大规模用户服务。",
+        "优化过 vLLM、TGI 等大规模 LLM 推理服务。",
+        "贡献过 Kubernetes、Istio、Prometheus 等开源项目。",
+        "有顶级技术会议论文、核心专利或数据驱动的成本优化经验。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "company_official_careers"
+    },
+    {
+      "url": "https://www.shlab.org.cn/joinus/detail/7631188788563642643?jobFunction=&jobType=&keyword=&location=&mode=campus&subject=",
+      "title": "【27届留用实习生】-医疗大模型评测算法-评测与标准中心",
+      "employer": "上海人工智能实验室",
+      "location": "上海",
+      "degree": "硕士及以上",
+      "graduation_year": "2027",
+      "employment_type": "留用实习",
+      "recruiting_dates": {
+        "posted_on": "2026-04-22",
+        "updated_on": null,
+        "application_start": null,
+        "application_end": null
+      },
+      "availability": {
+        "status": "unknown",
+        "note": "页面注明发布日期，未给出投递截止日期或明确的当前在招状态。"
+      },
+      "requirements": [
+        "职责覆盖模型评测标准、数据集与工具链建设，多维度效果分析和报告，以及垂直领域 Agent/RAG 实现与性能研究。",
+        "职责包括评测系统后端、DevOps 和数据库及前后端架构维护。",
+        "计算机科学或人工智能等相关专业，学历为硕士及以上。",
+        "Python 编程熟练，能够使用 PyTorch 或 TensorFlow 等深度学习框架。",
+        "理解主流语言模型的架构和性能分析，具有实际开发与量化部署经历。",
+        "有 Benchmark 或评测平台实践，掌握模型评测方法与指标局限。",
+        "问题分析能力、责任心和团队协作能力良好。"
+      ],
+      "preferred": [],
+      "evidence_status": "full_text_verified",
+      "source_type": "company_official_careers"
+    },
+    {
+      "url": "https://campus-talent.alibaba.com/campus/position/199908500003",
+      "title": "算法工程师-评估系统算法",
+      "employer": "阿里巴巴集团",
+      "location": "北京、杭州、上海",
+      "degree": "硕士及以上",
+      "graduation_year": "2026-10-31 至 2027-10-30（2027届校招项目）",
+      "employment_type": "校园招聘",
+      "recruiting_dates": {
+        "posted_on": null,
+        "updated_on": "2026-08-05",
+        "application_start": null,
+        "application_end": null
+      },
+      "availability": {
+        "status": "unknown",
+        "note": "页面给出更新时间和毕业日期范围，未给出投递截止日期或明确的当前在招状态。毕业日期范围按毕业资格记录。"
+      },
+      "requirements": [
+        "职责涉及模型弱点诊断、评测数据质量与版本管理、自动化评估方法和能力边界测试。",
+        "职责包括搭建模块化、可配置的评测 Pipeline，优化任务执行、模型接入、结果分析与报告生成。",
+        "计算机、机器学习、人工智能或自然语言处理等相关专业，硕士及以上。",
+        "实践过大模型评测、Benchmark 或 NLP 评测体系，对数据集方法和局限有深入认识。",
+        "Python 能力达到精通水平，可独立设计评测框架、处理数据并建设自动化执行流程。",
+        "具备数据分析和问题拆解能力，可将模型能力转化为可测量、可追踪的评估方案，并关注前沿能力边界。"
+      ],
+      "preferred": [
+        "研究或落地过 LLM-as-Judge、自动评测或动态 Benchmark，理解位置偏差、自我偏好和评分校准问题。",
+        "在 NeurIPS、ICLR、ICML、ACL、EMNLP 等会议发表相关评测、模型分析或基准论文。",
+        "贡献过有影响力的评测开源项目。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "company_official_careers"
+    },
+    {
+      "url": "https://www.nowcoder.com/jobs/detail/439365",
+      "title": "Agent Infra工程师-阿里巴巴2027届实习生",
+      "employer": "阿里巴巴集团",
+      "location": "成都、上海、广州、杭州、北京等（页面城市列表未完整展开）",
+      "degree": "本科（页面学历标签，任职正文未进一步限定学历）",
+      "graduation_year": "2027（职位标题，精确毕业区间未公布）",
+      "employment_type": "实习（牛客归类校招）",
+      "recruiting_dates": {
+        "posted_on": null,
+        "updated_on": null,
+        "application_start": "2026-07-16",
+        "application_end": "2027-07-16"
+      },
+      "availability": {
+        "status": "within_posted_window",
+        "note": "公布的投递期包含检索日 2026-11-21，实际在招状态未核实。"
+      },
+      "requirements": [
+        "职责覆盖 Agent 构建、训练、部署和调度基础设施，包括沙箱、容器编排、状态保存、身份委托、API 访问与检查点恢复。",
+        "职责涉及上下文预计算、知识检索、SDK/API、观测能力和开发套件，优化推理效率与规模化交付。",
+        "操作系统、网络和数据库基础扎实，精通 Go、Python、Java、Rust、TypeScript 中至少一种语言。",
+        "熟悉后端微服务、消息队列与缓存，并掌握 Kubernetes/Serverless 或 Docker/gVisor 等隔离技术。",
+        "理解大模型原理，掌握至少一种 Agent 框架或 RAG、工具调用、Skills 等核心组件，具有训练、评测和部署的生命周期管理经验。",
+        "掌握 LLMOps 模型版本、监控和部署，以及 AgentOps 编排、状态与恢复，熟悉 Trace 和日志分析。",
+        "能够用 AI 编程工具完成原型，熟悉 CI、静态分析等质量流程，具有高并发优化或多租户隔离经验。",
+        "关注 AI 原生应用与技术演进，具备架构判断和沟通协作能力。"
+      ],
+      "preferred": [
+        "计算机、软件工程或人工智能等相关专业。",
+        "有顶会论文、有影响力的技术项目或开源贡献。",
+        "有强化学习或规划算法基础。",
+        "实践过 Agent 优化、平台研发、上下文工程或多智能体协同。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "nowcoder_employer_posted"
+    },
+    {
+      "url": "https://thtfpc.zhiye.com/zpdetail/511230381",
+      "title": "大模型测评工程师",
+      "employer": "同方计算机有限公司",
+      "location": "北京",
+      "degree": "本科及以上",
+      "graduation_year": null,
+      "employment_type": "实习（官网归类校园招聘）",
+      "recruiting_dates": {
+        "posted_on": "2026-11-17",
+        "updated_on": null,
+        "application_start": null,
+        "application_end": null
+      },
+      "availability": {
+        "status": "unknown",
+        "note": "官网截止时间字段为空，发布日期为2026-11-17，当前在招状态未明确确认。"
+      },
+      "requirements": [
+        "职责包括 GPU 服务器上的模型部署验证、推理性能与资源监测、高并发稳定性测试、自动化基准与跨平台报告。",
+        "计算机、人工智能、软件工程或电子信息等相关专业，本科及以上。",
+        "熟悉 Linux 和 Python，理解并发请求、上下文长度、模型量化及推理基础。",
+        "使用过 vLLM、SGLang、TensorRT-LLM 中至少一种框架，具备模型部署或性能测试实践。",
+        "理解 TTFT、ITL、吞吐和 P95/P99 时延，能够分析性能和处理测试数据。",
+        "能够开展测试自动化并定位问题。"
+      ],
+      "preferred": [
+        "接触过 CUDA、NCCL、DCGM 或 MLPerf Inference。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "company_official_careers"
+    }
+  ]
+}

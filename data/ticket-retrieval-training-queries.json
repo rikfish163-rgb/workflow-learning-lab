@@ -1,0 +1,1428 @@
+{
+  "schema_version": 1,
+  "query_set_id": "ticket-public-schema-retrieval-training-001",
+  "split": "training",
+  "content_kind": "synthetic_training_calibration_queries",
+  "corpus_sha256": "d32f2d8e6f3c1936dd5afb8bc06fd3d5bb26f0e4ac3e1faee064a8b208d42bf0",
+  "seed": 0,
+  "source": {
+    "functions": [
+      "wll.ticket_tools.tool_schemas",
+      "wll.ticket_workflow.workflow_tool_schemas",
+      "wll.ticket_tools public module docstring for name/arguments call format"
+    ],
+    "public_schema_sha256": "e09588831b0ae8da7ad2e5fe4fbd1bd3b99f576af0125f33e7b9e971d8736283",
+    "schema_snapshot": [
+      {
+        "name": "business_query",
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sql": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16384,
+              "description": "One SELECT or WITH query. Bind values with ? placeholders. Public tables are customers(customer_id, name), tickets(ticket_id, customer_id, subject, description, status, priority, assignee, version)."
+            },
+            "parameters": {
+              "type": "array",
+              "maxItems": 32,
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": -9223372036854775808,
+                    "maximum": 9223372036854775807
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "max_rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          "required": [
+            "sql",
+            "parameters"
+          ]
+        },
+        "outputSchema": {
+          "type": "object",
+          "oneOf": [
+            {
+              "required": [
+                "ok",
+                "result"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "result": {
+                  "type": "object"
+                }
+              }
+            },
+            {
+              "required": [
+                "ok",
+                "error"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "ok": {
+                  "const": false
+                },
+                "error": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code",
+                    "message",
+                    "retryable",
+                    "details"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_arguments",
+                        "permission_denied",
+                        "not_found",
+                        "version_conflict",
+                        "idempotency_conflict",
+                        "query_limit_exceeded",
+                        "temporary_failure",
+                        "storage_error"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
+                    },
+                    "details": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "document_search",
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "\\S"
+            }
+          }
+        },
+        "outputSchema": {
+          "type": "object",
+          "oneOf": [
+            {
+              "required": [
+                "ok",
+                "result"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "result": {
+                  "type": "object"
+                }
+              }
+            },
+            {
+              "required": [
+                "ok",
+                "error"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "ok": {
+                  "const": false
+                },
+                "error": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code",
+                    "message",
+                    "retryable",
+                    "details"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_arguments",
+                        "permission_denied",
+                        "not_found",
+                        "version_conflict",
+                        "idempotency_conflict",
+                        "query_limit_exceeded",
+                        "temporary_failure",
+                        "storage_error"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
+                    },
+                    "details": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ticket_get",
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ticket_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            }
+          },
+          "required": [
+            "ticket_id"
+          ]
+        },
+        "outputSchema": {
+          "type": "object",
+          "oneOf": [
+            {
+              "required": [
+                "ok",
+                "result"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "result": {
+                  "type": "object"
+                }
+              }
+            },
+            {
+              "required": [
+                "ok",
+                "error"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "ok": {
+                  "const": false
+                },
+                "error": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code",
+                    "message",
+                    "retryable",
+                    "details"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_arguments",
+                        "permission_denied",
+                        "not_found",
+                        "version_conflict",
+                        "idempotency_conflict",
+                        "query_limit_exceeded",
+                        "temporary_failure",
+                        "storage_error"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
+                    },
+                    "details": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ticket_readback",
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ticket_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            }
+          },
+          "required": [
+            "ticket_id",
+            "request_id"
+          ]
+        },
+        "outputSchema": {
+          "type": "object",
+          "oneOf": [
+            {
+              "required": [
+                "ok",
+                "result"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "result": {
+                  "type": "object"
+                }
+              }
+            },
+            {
+              "required": [
+                "ok",
+                "error"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "ok": {
+                  "const": false
+                },
+                "error": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code",
+                    "message",
+                    "retryable",
+                    "details"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_arguments",
+                        "permission_denied",
+                        "not_found",
+                        "version_conflict",
+                        "idempotency_conflict",
+                        "query_limit_exceeded",
+                        "temporary_failure",
+                        "storage_error"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
+                    },
+                    "details": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ticket_update",
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ticket_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            },
+            "expected_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9223372036854775806
+            },
+            "patch": {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "subject": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 4000
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "in_progress",
+                    "resolved"
+                  ]
+                },
+                "priority": {
+                  "type": "string",
+                  "enum": [
+                    "low",
+                    "normal",
+                    "high",
+                    "urgent"
+                  ]
+                },
+                "assignee": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "required": [
+            "ticket_id",
+            "request_id",
+            "expected_version",
+            "patch"
+          ]
+        },
+        "outputSchema": {
+          "type": "object",
+          "oneOf": [
+            {
+              "required": [
+                "ok",
+                "result"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "result": {
+                  "type": "object"
+                }
+              }
+            },
+            {
+              "required": [
+                "ok",
+                "error"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "ok": {
+                  "const": false
+                },
+                "error": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code",
+                    "message",
+                    "retryable",
+                    "details"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_arguments",
+                        "permission_denied",
+                        "not_found",
+                        "version_conflict",
+                        "idempotency_conflict",
+                        "query_limit_exceeded",
+                        "temporary_failure",
+                        "storage_error"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
+                    },
+                    "details": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "partition": {
+    "corpus_role": "public_tool_schema_training_references",
+    "query_role": "training_threshold_calibration",
+    "answerable_families": [
+      "priority_enum",
+      "public_result_shape",
+      "request_id_format",
+      "request_object_format",
+      "required_parameters",
+      "status_enum"
+    ],
+    "development_role": "frozen_evaluation_and_score_diagnosis",
+    "development_query_set_sha256": "3a9d7c5c0dc250c758dc03e647997cfef049f962c3700a743d187e90c5b70f3f",
+    "development_intents_excluded_from_training": [
+      "pagination",
+      "authorization",
+      "readback_audit",
+      "date_and_version_applicability",
+      "workflow_operation_selection",
+      "idempotent_recovery"
+    ]
+  },
+  "protocol": {
+    "protocol_id": "retrieval-training-calibration-001",
+    "seed": 0,
+    "candidate_min_query_scores": [
+      0.0,
+      0.001,
+      0.002,
+      0.003,
+      0.004,
+      0.005,
+      0.006,
+      0.007,
+      0.008,
+      0.009,
+      0.01,
+      0.011,
+      0.012,
+      0.013,
+      0.014,
+      0.015,
+      0.016,
+      0.017,
+      0.018,
+      0.019,
+      0.02,
+      0.021,
+      0.022,
+      0.023,
+      0.024,
+      0.025,
+      0.026,
+      0.027,
+      0.028,
+      0.029,
+      0.03,
+      0.031,
+      0.032,
+      0.033
+    ],
+    "algorithm": "hybrid",
+    "min_similarity": 0.0,
+    "rrf_constant": 60,
+    "top_k": 5,
+    "max_tokens": 2048,
+    "max_chars": 8000,
+    "token_counter_id": "utf8_bytes_v1",
+    "selection_order": [
+      "require_answerable_support_at_5_1.0",
+      "require_answerable_recall_at_5_1.0",
+      "maximize_unanswerable_abstention",
+      "maximize_min_query_score"
+    ],
+    "no_qualifying_candidate": "Report selection failure and keep every measured outcome. Do not choose a candidate using development outcomes.",
+    "measurement_order": [
+      "freeze_training_corpus_queries_sources_roles_seed_and_protocol",
+      "encode_training_corpus_and_queries_with_pinned_cpu_bge_offline",
+      "evaluate_all_training_candidates",
+      "freeze_training_selected_min_query_score",
+      "evaluate_original_development_corpus_and_queries_through_normal_api"
+    ]
+  },
+  "queries": [
+    {
+      "query_id": "train-schema-answerable-001",
+      "scenario_id": "public-schema-required_parameters",
+      "family": "required_parameters",
+      "role": "threshold_calibration_answerable",
+      "query": "Which argument is required by the ticket_get input schema?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-get-required",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-002",
+      "scenario_id": "public-schema-required_parameters",
+      "family": "required_parameters",
+      "role": "threshold_calibration_answerable",
+      "query": "List every required field in a ticket_update request object.",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-update-required",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-003",
+      "scenario_id": "public-schema-required_parameters",
+      "family": "required_parameters",
+      "role": "threshold_calibration_answerable",
+      "query": "What pair of required identifiers belongs in ticket_readback arguments?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-readback-required",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-004",
+      "scenario_id": "public-schema-required_parameters",
+      "family": "required_parameters",
+      "role": "threshold_calibration_answerable",
+      "query": "Which fields are mandatory in the public business_query input object?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-business-required",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-005",
+      "scenario_id": "public-schema-required_parameters",
+      "family": "required_parameters",
+      "role": "threshold_calibration_answerable",
+      "query": "What is the required argument name for document_search?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-search-required",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-006",
+      "scenario_id": "public-schema-request_object_format",
+      "family": "request_object_format",
+      "role": "threshold_calibration_answerable",
+      "query": "May ticket_update patch be an empty JSON object?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-patch-fields",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-007",
+      "scenario_id": "public-schema-request_object_format",
+      "family": "request_object_format",
+      "role": "threshold_calibration_answerable",
+      "query": "Does the ticket_get input schema accept extra request properties?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-get-required",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-008",
+      "scenario_id": "public-schema-request_object_format",
+      "family": "request_object_format",
+      "role": "threshold_calibration_answerable",
+      "query": "What string constraints does the document_search query argument have?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-search-required",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-009",
+      "scenario_id": "public-schema-required_parameters",
+      "family": "required_parameters",
+      "role": "threshold_calibration_answerable",
+      "query": "When business_query uses no bound values, does its request still require a parameters array?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-business-required",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-010",
+      "scenario_id": "public-schema-required_parameters",
+      "family": "required_parameters",
+      "role": "threshold_calibration_answerable",
+      "query": "Is request_id mandatory for ticket_readback?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-readback-required",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-011",
+      "scenario_id": "public-schema-status_enum",
+      "family": "status_enum",
+      "role": "threshold_calibration_answerable",
+      "query": "What are the complete allowed ticket_update patch.status enum values?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-status-enum",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-012",
+      "scenario_id": "public-schema-status_enum",
+      "family": "status_enum",
+      "role": "threshold_calibration_answerable",
+      "query": "Is resolved a member of the ticket_update status enum?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-status-enum",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-013",
+      "scenario_id": "public-schema-status_enum",
+      "family": "status_enum",
+      "role": "threshold_calibration_answerable",
+      "query": "Is in_progress an allowed patch.status value?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-status-enum",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-014",
+      "scenario_id": "public-schema-status_enum",
+      "family": "status_enum",
+      "role": "threshold_calibration_answerable",
+      "query": "What JSON type does ticket_update patch.status use?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-status-enum",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-015",
+      "scenario_id": "public-schema-priority_enum",
+      "family": "priority_enum",
+      "role": "threshold_calibration_answerable",
+      "query": "List the complete ticket_update patch.priority enum.",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-priority-enum",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-016",
+      "scenario_id": "public-schema-priority_enum",
+      "family": "priority_enum",
+      "role": "threshold_calibration_answerable",
+      "query": "Is urgent included in the allowed ticket priority enum?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-priority-enum",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-017",
+      "scenario_id": "public-schema-priority_enum",
+      "family": "priority_enum",
+      "role": "threshold_calibration_answerable",
+      "query": "Does the patch.priority enum include normal?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-priority-enum",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-018",
+      "scenario_id": "public-schema-priority_enum",
+      "family": "priority_enum",
+      "role": "threshold_calibration_answerable",
+      "query": "Is ticket_update patch.priority a string or an integer?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-priority-enum",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-019",
+      "scenario_id": "public-schema-request_id_format",
+      "family": "request_id_format",
+      "role": "threshold_calibration_answerable",
+      "query": "What is the public JSON Schema pattern for a ticket_update request_id?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-request-id-format",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-020",
+      "scenario_id": "public-schema-request_id_format",
+      "family": "request_id_format",
+      "role": "threshold_calibration_answerable",
+      "query": "Which characters may start a ticket_readback request_id?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-request-id-format",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-021",
+      "scenario_id": "public-schema-request_id_format",
+      "family": "request_id_format",
+      "role": "threshold_calibration_answerable",
+      "query": "What are the minimum and maximum request_id string lengths?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-request-id-format",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-022",
+      "scenario_id": "public-schema-request_id_format",
+      "family": "request_id_format",
+      "role": "threshold_calibration_answerable",
+      "query": "May a request_id contain underscore, period, and hyphen after its first character?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-request-id-format",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-023",
+      "scenario_id": "public-schema-request_object_format",
+      "family": "request_object_format",
+      "role": "threshold_calibration_answerable",
+      "query": "Which property names are accepted in the ticket_update patch object?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-patch-fields",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-024",
+      "scenario_id": "public-schema-request_object_format",
+      "family": "request_object_format",
+      "role": "threshold_calibration_answerable",
+      "query": "Can patch.assignee be JSON null?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-patch-fields",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-025",
+      "scenario_id": "public-schema-request_object_format",
+      "family": "request_object_format",
+      "role": "threshold_calibration_answerable",
+      "query": "What are the integer bounds for ticket_update expected_version?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-expected-version",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-026",
+      "scenario_id": "public-schema-required_parameters",
+      "family": "required_parameters",
+      "role": "threshold_calibration_answerable",
+      "query": "Does the public ticket_update schema provide a default expected_version?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-expected-version",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-027",
+      "scenario_id": "public-schema-public_result_shape",
+      "family": "public_result_shape",
+      "role": "threshold_calibration_answerable",
+      "query": "Which top-level fields are required in a successful public tool response?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-success-envelope",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-028",
+      "scenario_id": "public-schema-public_result_shape",
+      "family": "public_result_shape",
+      "role": "threshold_calibration_answerable",
+      "query": "What JSON type does result have in the success branch of the five public tool output schemas?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-success-envelope",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-029",
+      "scenario_id": "public-schema-public_result_shape",
+      "family": "public_result_shape",
+      "role": "threshold_calibration_answerable",
+      "query": "What are the required top-level fields and ok value in a public tool error response?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-error-envelope",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-030",
+      "scenario_id": "public-schema-public_result_shape",
+      "family": "public_result_shape",
+      "role": "threshold_calibration_answerable",
+      "query": "Which four fields are required inside the public error object?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-error-envelope",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-031",
+      "scenario_id": "public-schema-request_object_format",
+      "family": "request_object_format",
+      "role": "threshold_calibration_answerable",
+      "query": "Which scalar JSON types are allowed in business_query parameters array items?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-parameter-types",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-answerable-032",
+      "scenario_id": "public-schema-request_object_format",
+      "family": "request_object_format",
+      "role": "threshold_calibration_answerable",
+      "query": "Which fields make up the public JSON envelope for calling a named tool with its arguments?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": true,
+      "relevant_documents": [
+        [
+          "train-schema-call-envelope",
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "query_id": "train-schema-unanswerable-001",
+      "scenario_id": "public-schema-unsupported_warranty",
+      "family": "unsupported_warranty",
+      "role": "threshold_calibration_unanswerable",
+      "query": "What device warranty coverage does ticket_get provide?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": false,
+      "relevant_documents": []
+    },
+    {
+      "query_id": "train-schema-unanswerable-002",
+      "scenario_id": "public-schema-unsupported_translation",
+      "family": "unsupported_translation",
+      "role": "threshold_calibration_unanswerable",
+      "query": "Which language translation engine does document_search use?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": false,
+      "relevant_documents": []
+    },
+    {
+      "query_id": "train-schema-unanswerable-003",
+      "scenario_id": "public-schema-unsupported_pricing",
+      "family": "unsupported_pricing",
+      "role": "threshold_calibration_unanswerable",
+      "query": "How much does an SMS notification sent by ticket_update cost?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": false,
+      "relevant_documents": []
+    },
+    {
+      "query_id": "train-schema-unanswerable-004",
+      "scenario_id": "public-schema-unsupported_tax_policy",
+      "family": "unsupported_tax_policy",
+      "role": "threshold_calibration_unanswerable",
+      "query": "What payroll withholding schedule does business_query apply?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": false,
+      "relevant_documents": []
+    },
+    {
+      "query_id": "train-schema-unanswerable-005",
+      "scenario_id": "public-schema-unsupported_cryptography",
+      "family": "unsupported_cryptography",
+      "role": "threshold_calibration_unanswerable",
+      "query": "Which digital signature algorithm protects a ticket_readback response?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": false,
+      "relevant_documents": []
+    },
+    {
+      "query_id": "train-schema-unanswerable-006",
+      "scenario_id": "public-schema-unsupported_calendar",
+      "family": "unsupported_calendar",
+      "role": "threshold_calibration_unanswerable",
+      "query": "Which meeting room has an available appointment slot this afternoon?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": false,
+      "relevant_documents": []
+    },
+    {
+      "query_id": "train-schema-unanswerable-007",
+      "scenario_id": "public-schema-unsupported_customs",
+      "family": "unsupported_customs",
+      "role": "threshold_calibration_unanswerable",
+      "query": "What customs declaration is required for an overseas parcel?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": false,
+      "relevant_documents": []
+    },
+    {
+      "query_id": "train-schema-unanswerable-008",
+      "scenario_id": "public-schema-unsupported_live_geospatial",
+      "family": "unsupported_live_geospatial",
+      "role": "threshold_calibration_unanswerable",
+      "query": "Which roads currently have emergency closures?",
+      "context": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "as_of": "2026-11-23",
+      "sources": null,
+      "versions": null,
+      "answerable": false,
+      "relevant_documents": []
+    }
+  ]
+}

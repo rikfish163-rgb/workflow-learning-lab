@@ -1,6 +1,8 @@
 """CPU-only evidence for continuous GPU idleness; no CUDA initialization."""
 import math
 
+MAX_JOB_SECONDS = 14400
+
 
 def parse_snapshot(gpus, processes, policy):
     expected = {int(k): v for k, v in policy["allowed_gpus"].items()}

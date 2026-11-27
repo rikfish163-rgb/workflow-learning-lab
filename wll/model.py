@@ -10,7 +10,10 @@ class ContextBudgetExceeded(RuntimeError):
 
 
 class LocalModel:
-    def __init__(self, endpoint, model_id, *, max_tokens=512, temperature=.7, timeout=180):
+    def __init__(self, endpoint, model_id, *, max_tokens=512, temperature=.7, timeout=180,
+                 json_output=False):
+        if type(json_output) is not bool:
+            raise ValueError("json_output must be a bool")
         parsed = urlparse(endpoint)
         if parsed.scheme != "http" or parsed.hostname not in {"localhost", "127.0.0.1", "::1"}:
             raise ValueError("use an SSH tunnel to a loopback http endpoint")
@@ -21,11 +24,14 @@ class LocalModel:
         self.max_tokens = max_tokens
         self.temperature = temperature
         self.timeout = timeout
+        self.json_output = json_output
         self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
     def generate(self, messages, seed):
         payload = {"model": self.model_id, "messages": messages, "seed": seed,
                    "max_tokens": self.max_tokens, "temperature": self.temperature}
+        if self.json_output:
+            payload["response_format"] = {"type": "json_object"}
         request = urllib.request.Request(self.endpoint + "/chat/completions",
                                          json.dumps(payload).encode(),
                                          headers={"Content-Type": "application/json"})

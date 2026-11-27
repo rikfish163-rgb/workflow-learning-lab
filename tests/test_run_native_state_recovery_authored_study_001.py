@@ -42,6 +42,7 @@ class AuthoredRuntime(Runtime):
 
 @pytest.fixture(autouse=True)
 def bindings(monkeypatch):
+    monkeypatch.setattr(study, "WORKSPACE", Path(__file__).resolve().parents[1])
     monkeypatch.setattr(old, "_experiment", lambda index, arm, owner: f"pair-{index:02d}-{arm}-{owner}")
 
     def config(runtime, _root, name, value):

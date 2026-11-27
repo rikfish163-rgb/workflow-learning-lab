@@ -91,3 +91,51 @@ def test_authentication_text_in_successful_app_output_is_not_an_error():
     observation = json.dumps({"message": "Invalid credentials"})
     report = diagnose([episode([Step("print(note)", observation)])])
     assert report["error_steps"] == {}
+
+
+def test_malformed_native_tool_name_remains_a_reportable_error():
+    report = diagnose([episode([
+        Step('{"name":[],"arguments":{}}',
+             '{"ok":false,"error_type":"ToolDispatchError","message":"Invalid tool name"}'),
+    ], termination="completed")])
+    assert report["explicit_failure_declarations"] == 0
+    assert report["error_steps"] == {"invalid_arguments": 1}
+
+
+def test_native_json_failures_use_public_error_codes_and_canonical_action_keys():
+    report = diagnose([episode([
+        Step('{"name":"ticket_update","arguments":{"ticket_id":"synthetic"}}',
+             '{"ok":false,"error":{"code":"version_conflict","message":"Synthetic"}}'),
+        Step('{"arguments":{"ticket_id":"synthetic"},"name":"ticket_update"}',
+             '{"ok":false,"error":{"code":"version_conflict","message":"Synthetic"}}'),
+        Step('{"name":"finish","arguments":{"status":"fail"}}', '{"ok":true,"result":{}}'),
+    ], termination="completed")])
+    assert report["error_steps"] == {"version_conflict": 2}
+    assert report["repeated_failed_action_steps"] == 1
+    assert report["explicit_failure_declarations"] == 1
+
+
+def test_malformed_json_actions_count_observed_failures_and_repeats():
+    action = '{"name":"ticket_update","arguments":{}}\nuser\n{"ok": '
+    observation = json.dumps({
+        "ok": False,
+        "error": {
+            "code": "invalid_arguments", "message": "Invalid JSON action.",
+            "details": {}, "retryable": False,
+        },
+    })
+    report = diagnose([episode([
+        Step(action, observation),
+        Step(" \n" + action + "\n", observation),
+    ])])
+    assert report["error_steps"] == {"invalid_arguments": 2}
+    assert report["repeated_failed_action_steps"] == 1
+    assert report["generation_format_errors"] == 0
+
+
+def test_error_dictionary_printed_by_python_does_not_become_a_tool_failure():
+    observation = json.dumps({
+        "ok": False, "error": {"code": "invalid_arguments", "message": "A stored note"},
+    })
+    report = diagnose([episode([Step("print(note)", observation)])])
+    assert report["error_steps"] == {}

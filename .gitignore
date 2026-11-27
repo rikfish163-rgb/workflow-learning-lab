@@ -4,7 +4,11 @@ __pycache__/
 .venv*/
 *.egg-info/
 artifacts/
-data/
+data/*
+!data/ticket-retrieval-documents.json
+!data/ticket-retrieval-dev-queries.json
+!data/ticket-retrieval-training-documents.json
+!data/ticket-retrieval-training-queries.json
 checkpoints/
 *.log
 .env

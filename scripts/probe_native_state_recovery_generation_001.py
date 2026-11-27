@@ -13,7 +13,7 @@ from pathlib import Path
 from scripts import native_appworld_model_client_004 as model
 from scripts import run_native_state_recovery_source_002 as source
 from scripts.native_appworld_worker_client import WORKSPACE, _encode
-from scripts.native_source_registration import PRIVATE_STATE_ROOT, _absolute_hash, _same, _sha
+from scripts.native_source_registration import PRIVATE_STATE_ROOT, _absolute_hash, _sha
 
 ID = "qwen38-native-state-recovery-generation-probe-001"
 PLAN = f"artifacts/{ID}-plan.json"

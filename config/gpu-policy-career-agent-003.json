@@ -1,0 +1,14 @@
+{
+  "hostname": "amax",
+  "gpu_index": 6,
+  "gpu_uuid": "GPU-3aa51aa4-4712-3e0b-1755-9bbd39f814c0",
+  "allowed_gpus": {
+    "6": "GPU-3aa51aa4-4712-3e0b-1755-9bbd39f814c0"
+  },
+  "idle_seconds": 180,
+  "poll_seconds": 15,
+  "max_poll_gap_seconds": 35,
+  "max_used_mib": 128,
+  "max_utilization_percent": 1,
+  "minimum_free_mib": 22528
+}

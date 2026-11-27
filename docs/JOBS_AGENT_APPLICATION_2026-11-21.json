@@ -1,0 +1,557 @@
+{
+  "retrieved_on": "2026-11-21",
+  "workstream": "独立调研 A，聚焦中国大陆本科友好的 AI 应用、LLM Agent 与 RAG 实习岗位。检索基准时区为 Asia/Shanghai。",
+  "sources_reviewed": 75,
+  "search_calls": [
+    {
+      "query": "中国大陆企业在牛客网发布的大模型应用开发实习生岗位招聘正文，本科或本科及以上，Python开发LLM Agent智能体、工具调用、工作流和多智能体系统，2026年日常实习招聘，岗位有招聘企业身份、工作地点和实习时长",
+      "numResults": 15,
+      "actual_results_count": 15,
+      "result_urls": [
+        "https://www.nowcoder.com/jobs/detail/471001",
+        "https://www.nowcoder.com/jobs/detail/441594",
+        "https://www.nowcoder.com/jobs/detail/457302",
+        "https://www.nowcoder.com/jobs/detail/471879",
+        "https://www.nowcoder.com/jobs/detail/451869",
+        "https://www.nowcoder.com/jobs/detail/401867?channel=npJobTab&deliverSource=1&pageSource=5001",
+        "https://www.nowcoder.com/jobs/detail/435382",
+        "https://www.nowcoder.com/jobs/detail/453149",
+        "https://www.nowcoder.com/jobs/detail/465315",
+        "https://www.nowcoder.com/jobs/detail/437389",
+        "https://www.nowcoder.com/jobs/detail/457026",
+        "https://www.nowcoder.com/jobs/detail/468471",
+        "https://job.xiaohongshu.com/campus/position/15615",
+        "https://www.nowcoder.com/jobs/detail/457025",
+        "https://www.nowcoder.com/jobs/detail/436967"
+      ],
+      "fetched_urls": [
+        "https://www.nowcoder.com/jobs/detail/471001",
+        "https://www.nowcoder.com/jobs/detail/453149",
+        "https://www.nowcoder.com/jobs/detail/465315",
+        "https://www.nowcoder.com/jobs/detail/436967",
+        "https://www.nowcoder.com/jobs/detail/401867",
+        "https://job.xiaohongshu.com/campus/position/15615",
+        "https://www.nowcoder.com/jobs/detail/435382"
+      ]
+    },
+    {
+      "query": "企业招聘页面或牛客招聘岗位描述：RAG检索增强生成、大模型知识库、向量数据库和LLM应用实习生，面向本科在校学生，中国大陆北京上海杭州深圳广州，2026年招聘，写明岗位要求、实习时间、招聘公司",
+      "numResults": 15,
+      "actual_results_count": 15,
+      "result_urls": [
+        "https://job.xiaohongshu.com/campus/position/21085",
+        "https://www.nowcoder.com/jobs/detail/439662",
+        "https://kunlunxin.zhiye.com/xiangqing?jobId=151267867",
+        "https://job.xiaohongshu.com/campus/intern/position/19948",
+        "https://sandbox-web.selectdb.cloud/join-us",
+        "https://mp.weixin.qq.com/s/Wj2x2gVB8au1_LV6WTDQig",
+        "https://www.shushuqiuzhi.com/position/250754",
+        "https://www.nowcoder.com/jobs/detail/466387",
+        "https://offerseek.ai/jobs/64169",
+        "https://www.deizao.net/m/index/shixixq/jobid/268846",
+        "https://www.deizao.cn/index/index/shixixq/jobid/301699",
+        "https://www.shushuqiuzhi.com/position/207058",
+        "https://www.shushuqiuzhi.com/position/460751",
+        "https://www.shushuqiuzhi.com/position/460771",
+        "https://career.cuhk.edu.cn/attachment/careercuhk/ueditor/file/20260324/1392_%E6%9D%89%E6%95%B0%E7%A7%91%E6%8A%802026%E5%B1%8A%E6%A0%A1%E5%9B%AD%E6%8B%9B%E8%81%98%E5%AE%9E%E4%B9%A0%E7%94%9F%E6%8B%9B%E8%81%98.pdf"
+      ],
+      "fetched_urls": [
+        "https://job.xiaohongshu.com/campus/position/21085"
+      ]
+    },
+    {
+      "query": "中国大陆AI创业公司和产品团队直接发布的AI应用开发实习生招聘，牛客网或公司官方招聘网站，本科在读，Python FastAPI Docker Dify LangGraph MCP，开发智能体产品和大模型应用，招聘页有公司名字、地点和实习要求",
+      "numResults": 15,
+      "actual_results_count": 15,
+      "result_urls": [
+        "https://www.nowcoder.com/jobs/detail/424895",
+        "https://beili.ai/careers/ai-product-engineering-intern",
+        "https://job.xiaohongshu.com/campus/position/20418",
+        "https://www.nowcoder.com/jobs/detail/420974",
+        "https://jobs.ivyea.com/jobs/20338",
+        "https://www.nowcoder.com/jobs/detail/401867?channel=npJobTab&deliverSource=1&pageSource=5001",
+        "https://talent.lenovo.com.cn/position/detail?id=2351",
+        "https://www.aidynamic.com/home/joinDetail/51",
+        "https://wonderable.ai/jobs/fullstack-intern.html",
+        "https://career.quantsparkle.cn/jobs/jd-10/",
+        "https://www.nowcoder.com/jobs/detail/435369",
+        "https://offerseek.ai/jobs/206523",
+        "https://cn.memorybox.ai/careers/ai-engineer-intern/",
+        "https://www.nowcoder.com/jobs/detail/468471",
+        "https://www.nowcoder.com/jobs/detail/449534"
+      ],
+      "fetched_urls": [
+        "https://www.nowcoder.com/jobs/detail/424895",
+        "https://beili.ai/careers/ai-product-engineering-intern",
+        "https://www.nowcoder.com/jobs/detail/420974",
+        "https://wonderable.ai/jobs/fullstack-intern.html",
+        "https://career.quantsparkle.cn/jobs/jd-10/",
+        "https://cn.memorybox.ai/careers/ai-engineer-intern/",
+        "https://www.nowcoder.com/jobs/detail/449534",
+        "https://www.aidynamic.com/home/joinDetail/51",
+        "https://www.nowcoder.com/jobs/detail/435369"
+      ]
+    },
+    {
+      "query": "中国大陆大型互联网企业官方网站的日常实习职位详情，大模型应用开发、Agent智能体工程或RAG实习生，本科及以上学历，字节跳动腾讯阿里巴巴百度美团小红书京东快手，2026年，岗位描述和职位要求",
+      "numResults": 15,
+      "actual_results_count": 15,
+      "result_urls": [
+        "https://job.xiaohongshu.com/campus/intern/theme/position/22473",
+        "https://talent.baidu.com/jobs/detail/INTERN/3f1abb65-3c2b-460b-bd53-51c617f576f6",
+        "https://jobs.bytedance.com/campus/position/7644766035905136901/detail",
+        "https://campus-talent.alibaba.com/campus/position/199908300006?deptCodes=",
+        "https://job.xiaohongshu.com/campus/position/20437",
+        "https://campus-talent.alibaba.com/campus/position/199906800001",
+        "https://jobs.bytedance.com/campus/position/7641538010808633605/detail",
+        "https://jobs.bytedance.com/campus/position/7699801215703304453/detail",
+        "https://job.xiaohongshu.com/campus/intern/position/22496",
+        "https://job.xiaohongshu.com/campus/position/22497",
+        "https://job.xiaohongshu.com/campus/position/17876",
+        "https://job.xiaohongshu.com/campus/intern/position/22241",
+        "https://jinliqiuzhi.com/jobs/552889",
+        "https://www.nowcoder.com/jobs/detail/449534",
+        "https://talent.baidu.com/jobs/list?recruitType=INTERN"
+      ],
+      "fetched_urls": [
+        "https://job.xiaohongshu.com/campus/intern/theme/position/22473",
+        "https://talent.baidu.com/jobs/detail/INTERN/3f1abb65-3c2b-460b-bd53-51c617f576f6",
+        "https://campus-talent.alibaba.com/campus/position/199906800001"
+      ]
+    },
+    {
+      "query": "面壁智能 蔚来 腾讯 京东 科大讯飞 天阳科技 企业招聘人员在牛客或官方招聘网站发布的RAG Agent 大模型应用算法实习生招聘正文，本科及以上在读，参与知识库开发、检索优化、评测和Python工程，2026年日常实习",
+      "numResults": 15,
+      "actual_results_count": 15,
+      "result_urls": [
+        "https://nio.jobs.feishu.cn/index/position/7677786424163485993/detail",
+        "https://jobs.ivyea.com/jobs/20268",
+        "https://jobs.ivyea.com/jobs/7070",
+        "https://jobs.ivyea.com/jobs/18145",
+        "https://jobs.ivyea.com/jobs/7055",
+        "https://jobs.ivyea.com/jobs/18780",
+        "https://www.deizao.cn/index/index/shixixq/jobid/301699",
+        "https://modelbest.jobs.feishu.cn/campus/position/7569805079939909926/detail",
+        "https://job.xiaohongshu.com/campus/position/21085",
+        "https://nio.jobs.feishu.cn/campus/m/position/7633340935078529323/detail",
+        "https://campus-talent.alibaba.com/campus/position/199906800001",
+        "https://www.deizao.net/index/index/shixixq/jobid/301699",
+        "https://nio.jobs.feishu.cn/index/m/position/7536124726097791283/detail",
+        "https://research.joyai.com/career",
+        "https://campus.nio.com/"
+      ],
+      "fetched_urls": [
+        "https://nio.jobs.feishu.cn/index/position/7677786424163485993/detail",
+        "https://modelbest.jobs.feishu.cn/campus/position/7569805079939909926/detail"
+      ],
+      "fetch_observations": [
+        {
+          "url": "https://nio.jobs.feishu.cn/index/position/7677786424163485993/detail",
+          "evidence_status": "snippet_unverified",
+          "note": "Exa 抓取仅返回岗位标题，未获得职责与任职条件正文。未入选 jobs，后续技能频次统计应排除此来源。"
+        },
+        {
+          "url": "https://modelbest.jobs.feishu.cn/campus/position/7569805079939909926/detail",
+          "evidence_status": "snippet_unverified",
+          "note": "Exa 抓取仅返回岗位标题，未获得职责与任职条件正文。未入选 jobs，后续技能频次统计应排除此来源。"
+        }
+      ]
+    }
+  ],
+  "fetched_urls_count": 22,
+  "jobs": [
+    {
+      "url": "https://www.nowcoder.com/jobs/detail/471001",
+      "title": "AI Agent 开发工程师（实习生）",
+      "employer": "上海姚记科技股份有限公司（姚记集团）",
+      "location": "上海市徐汇区姚记集团大厦",
+      "degree": "本科及以上在读（正文）。页面顶部学历字段为“不限”。",
+      "graduation_year": null,
+      "employment_type": "实习",
+      "recruiting_dates": "投递时间为2026年10月16日至2027年4月14日。",
+      "availability": "未知。页面投递期覆盖2026-11-21，实际剩余名额及当前是否继续接收申请未核实。",
+      "requirements": [
+        "计算机科学、软件工程、电子信息等相关专业。",
+        "至少掌握 Java、Python、C++、JavaScript 等一门主流编程语言，具备基础数据结构和算法知识。",
+        "了解至少一种常用开发框架，如 Spring、React、Django，或数据库，如 MySQL、Redis。",
+        "有程序设计类竞赛获奖经历，或实际项目开发经验。",
+        "具备逻辑思维、学习和问题解决能力，对 AI Agent 开发有兴趣。",
+        "正文要求每周至少全职实习4天、持续3个月以上。页面顶部为每周5天、最少6个月，实习安排存在字段冲突。",
+        "岗位职责涉及 Prompt 配置、流程编排、工具/API 接入、基础上下文管理、Agent 故障定位、单元与场景测试、性能分析及安全漏洞初步排查。"
+      ],
+      "preferred": [
+        "有大模型应用、Agent、工作流编排、工具调用或知识库检索相关实践。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "牛客企业招聘人员署名页。页面发布者为刘女士，单位与职务标注为上海姚记科技股份有限公司·HR。"
+    },
+    {
+      "url": "https://www.nowcoder.com/jobs/detail/453149",
+      "title": "AI智能体工程师（实习）",
+      "employer": "彩讯科技股份有限公司",
+      "location": "广州/北京",
+      "degree": "本科及以上",
+      "graduation_year": "2027届",
+      "employment_type": "实习（页面标注有转正）",
+      "recruiting_dates": "投递时间为2026年7月1日至2027年5月31日。",
+      "availability": "未知。页面投递期覆盖2026-11-21，实际剩余名额及当前是否继续接收申请未核实。",
+      "requirements": [
+        "计算机、人工智能、软件工程、数学等相关专业，2027届。",
+        "精通 Python，熟悉 Go、Java、C++ 中至少一门语言，数据结构与算法基础扎实。",
+        "熟悉至少一个 Agent 框架，如 LangChain、LangGraph、CrewAI、AutoGen、Dify。",
+        "了解 Transformer、注意力机制、RLHF 等大模型原理与 Prompt Engineering。",
+        "页面实习安排为每周4天、最少3个月。",
+        "岗位职责涉及 ReAct/LangGraph 单或多智能体、自主规划、工具调用、错误恢复、MCP 标准工具接口、RAG 与多层记忆、A/B 评估及 vLLM/TensorRT-LLM 工程部署。"
+      ],
+      "preferred": [
+        "了解向量数据库与 RAG、模型微调 LoRA/QLoRA。",
+        "有顶会论文、开源贡献、完整 Agent 项目或大厂 AI 实习经历。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "牛客企业招聘人员署名页。页面发布者为 Sunny，单位与职务标注为彩讯科技股份有限公司·人力资源经理/HRBP。"
+    },
+    {
+      "url": "https://www.nowcoder.com/jobs/detail/465315",
+      "title": "【源点顶尖人才计划】Agent 算法实习生(A182745)",
+      "employer": "百川智能科技有限公司（百川智能）",
+      "location": "北京",
+      "degree": "本科及以上在校生",
+      "graduation_year": "2027年及以后毕业",
+      "employment_type": "实习（优秀且通过考核者可获得转正机会）",
+      "recruiting_dates": "投递时间为2026年9月4日至2026年12月31日。",
+      "availability": "未知。页面投递期覆盖2026-11-21，实际剩余名额及当前是否继续接收申请未核实。",
+      "requirements": [
+        "2027年及以后毕业的在校生，专业不限。",
+        "充分理解大模型工作原理，有丰富的使用手感。",
+        "擅长理解算法与工程模式的内在逻辑，具备实验设计、复杂问题拆解、逻辑思维与抽象能力。",
+        "熟悉 Prompt，了解 Tool Use、Agent Loop、Harness 等 Agent 发展中的关键技术。",
+        "页面实习安排为每周5天、最少3个月。",
+        "岗位职责涉及通用及领域 Agent、规划推理、工具调用、记忆、Agent Loop/Harness、Agent 架构训练与强化学习、多智能体及长程任务执行。"
+      ],
+      "preferred": [
+        "在领域内知名比赛中取得优异成绩。",
+        "有解决真实问题的 Agent 项目实践。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "牛客企业招聘人员署名页。页面发布者为郑女士，单位与职务标注为百川智能科技有限公司·HR。"
+    },
+    {
+      "url": "https://www.nowcoder.com/jobs/detail/436967",
+      "title": "AI应用工程师实习生（可转正）(J13293)",
+      "employer": "点点互动（北京）科技有限公司",
+      "location": "北京/上海",
+      "degree": "本科及以上",
+      "graduation_year": "2027届",
+      "employment_type": "实习（可转正）",
+      "recruiting_dates": null,
+      "availability": "未知。页面未标明招聘起止日期，当前是否继续接收申请未核实。",
+      "requirements": [
+        "2027届，计算机、人工智能、机器学习相关专业。",
+        "算法与工程基础扎实，熟练掌握 Python、C++、Go 中至少一门语言。",
+        "熟练运用大模型对话、编程及 Vibe Coding 相关平台。",
+        "对大模型、Agent、多模态有兴趣和自驱力，热爱游戏或互动娱乐行业。",
+        "页面实习安排为每周5天、最少3个月。",
+        "岗位职责涉及公司级 AI 平台与 LLM Ops、统一模型调用、Agent 工具链和任务编排、生产部署与评估体系、Game Agent、多轮推理及上下文工程。"
+      ],
+      "preferred": [
+        "有 LLM 应用、Agent、RAG 或多模态项目经验。",
+        "熟悉强化学习、推荐系统或计算机视觉。",
+        "参与开源项目或发表论文。",
+        "有独立游戏开发或完整项目经验。",
+        "算法竞赛成绩优异。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "牛客企业招聘人员署名页。页面发布者为苏女士，单位与职务标注为点点互动（北京）科技有限公司·校招经理。"
+    },
+    {
+      "url": "https://www.nowcoder.com/jobs/detail/424895",
+      "title": "算法工程师开发实习生（大模型全栈工程师RAG 与 Agent 方向）",
+      "employer": "广州文基智能科技有限公司",
+      "location": "上海",
+      "degree": "本科（页面学历字段）",
+      "graduation_year": "2026/2027届优先，特别优秀者酌情可放宽限制。",
+      "employment_type": "实习",
+      "recruiting_dates": null,
+      "availability": "未知。页面未标明招聘起止日期，当前是否继续接收申请未核实。",
+      "requirements": [
+        "Python 编程能力扎实，具有充足的工程开发经验。",
+        "熟练掌握 PyTorch、Transformers、LangChain 或同类框架、CAMEL AI 或同类框架。",
+        "深刻理解 NLP、LLM、RAG、Multi-Agent、强化学习和模型推理优化相关知识。",
+        "掌握 FastAPI、Docker、MCP 和向量数据库，如 Milvus。",
+        "持续跟进前沿 AI 技术，对 Agent 应用有见解，具备团队协作、自驱和独立研究能力。",
+        "至少连续线下实习3个月，页面顶部为每周5天。",
+        "原文申请材料要求为提交 Github、Hugging Face、Kaggle（可选，可以提供其他赛事平台信息）的个人主页链接或者账号 ID。",
+        "岗位职责涉及 RAG/Agent 维护开发与评测、领域模型任务构建和数据收集、训练及推理部署、技术验证与 CI 流水线维护。"
+      ],
+      "preferred": [
+        "2026/2027届毕业生，特别优秀者可酌情放宽限制。",
+        "丰富的开源社区经历，或在 GitHub 有完整 AI 开源项目。",
+        "参与 AI 算法赛事并取得较高名次，也可提供学习记录、笔记或证书。",
+        "有模型微调、量化、蒸馏相关项目经验。",
+        "职业发展规划相对明确，能够讲清需求和未来发展方向。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "牛客企业招聘人员署名页。页面发布者为骆先生，单位与职务标注为广州文基智能科技有限公司·产品总监。"
+    },
+    {
+      "url": "https://www.nowcoder.com/jobs/detail/420974",
+      "title": "Agent实习生(Workflow Op 方向)",
+      "employer": "物自体（上海）科技有限公司（Noumena）",
+      "location": "上海/北京（正文）。页面顶部为上海。",
+      "degree": "985+211本科及以上在读（按正文原文）。页面顶部学历字段为“不限”。",
+      "graduation_year": null,
+      "employment_type": "实习（正文提及优秀者可转正）",
+      "recruiting_dates": null,
+      "availability": "未知。页面未标明招聘起止日期，当前是否继续接收申请未核实。",
+      "requirements": [
+        "正文写明“985+211本科及以上在读”，专业不限。",
+        "熟悉 RESTful API、JSON 解析与基础 Python 脚本。",
+        "至少完整搭建过1个 Dify 或 n8n Workflow，课堂或个人项目均可，能熟练使用 Prompt 工程、变量传递和 Webhook。",
+        "对低代码与 LLM 有强烈兴趣，逻辑清晰、沟通主动，能解释技术方案。",
+        "正文实习时长为3至6个月、每周4至5天。页面顶部为每周5天、最少6个月，最少实习时长存在字段冲突。",
+        "岗位职责涉及业务需求拆解、Dify/n8n 工作流、外部 API 与协作工具接入、分支和循环、错误处理与人工审核、回滚、成功率/Token 消耗/耗时监控。"
+      ],
+      "preferred": [
+        "熟悉小红书内容或投放业务，了解蒲公英、聚光平台常见指标。",
+        "有 Function Calling、MCP、ReAct 实践。",
+        "GitHub 或博客上有 Agent Workflow 相关 Demo。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "牛客企业人员署名招聘页。页面发布者为李女士，单位与职务标注为物自体（上海）科技有限公司·运营。"
+    },
+    {
+      "url": "https://beili.ai/careers/ai-product-engineering-intern",
+      "title": "AI 产品研发实习生",
+      "employer": "广州耘境科技有限公司（贝狸AI）",
+      "location": "广州",
+      "degree": "本科或研究生在读",
+      "graduation_year": null,
+      "employment_type": "实习",
+      "recruiting_dates": null,
+      "availability": "未知。官网岗位页未标明发布日期或招聘截止日期。",
+      "requirements": [
+        "计算机、软件工程、人工智能或相关理工科专业。",
+        "掌握至少一门编程语言，有课程、个人或实习开发项目，具备基本 Git 使用及代码调试能力。",
+        "熟练使用 AI 工具辅助编码和排查问题，了解大模型 API、提示词或 Agent 工具调用中的至少一项，能说明如何验证 AI 输出。",
+        "每周到岗5天，实习至少3个月。",
+        "岗位职责涉及跨境电商场景的任务拆解、Agent 产品功能实现、提示词/工具调用/数据接入/工作流开发、接口联调及失败原因定位。"
+      ],
+      "preferred": [
+        "做过可运行的 Agent、自动化工作流或大模型应用，可提供项目演示、代码仓库或简短说明。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "企业官网独立岗位页。贝狸AI官网页面标明广州耘境科技有限公司并提供同域申请联系邮箱。"
+    },
+    {
+      "url": "https://wonderable.ai/jobs/fullstack-intern.html",
+      "title": "AI应用全栈实习生",
+      "employer": "Wonderable AI",
+      "location": "北京",
+      "degree": "本科及以上在读",
+      "graduation_year": null,
+      "employment_type": "实习",
+      "recruiting_dates": null,
+      "availability": "未知。官网页面标注“热招”，未标明发布日期或招聘截止日期。",
+      "requirements": [
+        "熟练使用 Claude Code、Codex 等 AI 编程工具，能够审查和调试 AI 生成代码。",
+        "熟悉 Python，具备扎实编程基础，了解常用数据结构、算法及设计模式。",
+        "了解后端开发流程、HTTP/HTTPS、数据库和并发编程基础。",
+        "了解 LLM 原理与使用方式、Agent 系统架构，以及 DSH、Skill、Memory 等技术的应用场景，技术名称按原文保留。",
+        "学习能力和自驱力强，能参与 Agent、后端与客户端开发。",
+        "每周至少投入5天，实习周期3个月以上。",
+        "岗位职责涉及 Personal Agent 规划、工具调用、多步推理、Harness/Loop Engineering、多 Agent、记忆与 Skill 编排、API/存储/客户端联调及 Agent 评测体系。"
+      ],
+      "preferred": [
+        "计算机、人工智能、电子信息等相关专业。",
+        "有 LangChain、LlamaIndex、AutoGen 等 LLM 应用开发经验，或 RAG、Function Calling、Agent 项目。",
+        "独立完成过客户端至后端的完整项目，或有上线个人作品。",
+        "熟悉 Prompt Engineering 常用技巧。",
+        "参加过 AI 竞赛或发表过相关论文。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "企业官网独立岗位页，网站与页面品牌为 Wonderable AI。页面未提供中文法律主体名称。"
+    },
+    {
+      "url": "https://career.quantsparkle.cn/jobs/jd-10/",
+      "title": "AI 全栈工程实习生",
+      "employer": "数耀量生（QuantSparkle）",
+      "location": "北京市朝阳区",
+      "degree": "在读本科高年级、硕士或博士",
+      "graduation_year": null,
+      "employment_type": "实习",
+      "recruiting_dates": null,
+      "availability": "未知。企业招聘官网岗位页未标明发布日期或招聘截止日期。",
+      "requirements": [
+        "计算机、软件工程或相关专业。",
+        "可连续实习6个月及以上，原文明确为硬性要求。",
+        "熟练使用 Python，具备 Web 后端开发能力，了解 React/Vue 等前端开发及接口联调。",
+        "熟练使用 Codex、Claude Code 等 AI Agent 工具，或有自行搭建并使用智能体的经验。",
+        "以下方向至少有一类实质经验。可展示的全栈端到端项目，LLM/VLM/Agent 应用开发，模型训练调优或服务化部署，Linux/容器/数据库/部署工具等工程基础设施实践。",
+        "注重自动化、文档与协作，能根据初创团队需求承担工程任务。",
+        "岗位职责涉及模型与工具的平台组件封装、训练链路及服务部署、Web 全栈与 API 集成、Agent 工具自动调用、数据接入与任务调度、性能和稳定性。"
+      ],
+      "preferred": [
+        "每周可到岗4天及以上。",
+        "有 AI 应用、Agent 产品或开源工具的完整作品。",
+        "了解量子计算，或有量子计算平台接入和使用经验。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "企业官方招聘站独立岗位页，页面品牌为数耀量生 QuantSparkle，并提供企业人才招募邮箱。"
+    },
+    {
+      "url": "https://cn.memorybox.ai/careers/ai-engineer-intern/",
+      "title": "AI Engineer Intern（AI实习工程师）",
+      "employer": "MemVerge（MemoryBox）",
+      "location": "上海/北京",
+      "degree": "本科、硕士、博士等在校生",
+      "graduation_year": "面向在校的非应届毕业生，具体毕业年份未标明。",
+      "employment_type": "实习",
+      "recruiting_dates": null,
+      "availability": "未知。企业官网岗位页未标明发布日期或招聘截止日期。",
+      "requirements": [
+        "校园招聘，面向在校的非应届毕业生。",
+        "编程基础良好，能够独立编写与调试代码，掌握计算机基础知识和基础软件工程思维，能排查简单代码问题。",
+        "对 LLM、提示词、RAG、AI Agent、向量数据库中的至少一个方向有实践或学习经验。",
+        "有课程项目、个人 Demo、竞赛、小型开源贡献或个人实验等相关经历。",
+        "好奇心强，乐于实验和快速学习，具备沟通协作能力。",
+        "每周出勤天数与实习周期未标明。",
+        "岗位职责涉及 RAG/向量嵌入/语义搜索/Agent 原型搭建与验证、效果评测、故障分析、实验报告、产品代码迁移与单元测试。"
+      ],
+      "preferred": [
+        "计算机、软件工程、人工智能等相关专业。",
+        "了解 Rust 或 Go。",
+        "有 PyTorch、Hugging Face、LangChain、OpenClaw、Agent Harness、向量数据库、云基础设施或开源大模型实践。",
+        "有 GitHub 主页、个人 Demo、作品集或开源贡献，可直观展示开发能力。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "MemoryBox企业官网独立岗位页。正文标明 MemVerge，页面提供 memverge.com 企业招聘邮箱。"
+    },
+    {
+      "url": "https://job.xiaohongshu.com/campus/position/21085",
+      "title": "AI Agent算法实习生（企业智能）",
+      "employer": "小红书",
+      "location": "北京/上海",
+      "degree": "本科及以上在读",
+      "graduation_year": null,
+      "employment_type": "实习（正文提及转正机会）",
+      "recruiting_dates": null,
+      "availability": "未知。小红书官方岗位页未标明发布日期或招聘截止日期。",
+      "requirements": [
+        "对 LLM、AI Agent、RAG、Tool Use、Prompt Engineering、模型评测有强兴趣。",
+        "具备较好的 Python 编程能力，熟悉常见机器学习、深度学习和 NLP 基础。",
+        "有学习、问题拆解和实验意识，能通过数据与 badcase 分析推动优化。",
+        "沟通清晰、有责任心，能与产品、研发、数据和业务团队协作。",
+        "每周实习4天及以上，连续实习3个月以上。",
+        "岗位职责涉及任务拆解、工具调用、上下文管理、结果校验、多轮交互和记忆，企业工作流应用、RAG/多 Agent 算法实验、评测集与评测指标、badcase 分析。"
+      ],
+      "preferred": [
+        "计算机、人工智能、自然语言处理、机器学习、数据科学、数学、统计学等相关专业。",
+        "有相关项目经验，或知识库问答、Agent、数据分析助手、自动化工作流、SQL 生成、信息抽取等大模型开发或实验经验。",
+        "可连续实习6个月以上。",
+        "有 RAG、检索排序、知识图谱、Prompt 优化、模型评测、SQL 生成、数据分析 Agent 项目经验。",
+        "有 NLP、IR、LLM、Agent、推荐、数据挖掘方向论文、竞赛、开源或高质量课程项目。",
+        "对企业效率、组织管理、数据分析、知识协同与工作流自动化有兴趣，具备产品思维。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "小红书官方校园招聘站独立岗位页，职位 ID 为21085。"
+    },
+    {
+      "url": "https://job.xiaohongshu.com/campus/intern/theme/position/22473",
+      "title": "Agent 算法实习生｜创新业务",
+      "employer": "小红书",
+      "location": "北京/上海/杭州",
+      "degree": "本科及以上在读",
+      "graduation_year": null,
+      "employment_type": "实习",
+      "recruiting_dates": null,
+      "availability": "未知。小红书官方岗位页未标明发布日期或招聘截止日期。",
+      "requirements": [
+        "计算机、人工智能、数学等相关专业，具备机器学习与深度学习基础。",
+        "熟练使用 Python，熟悉 PyTorch、Transformers 等深度学习工具，具备代码和实验能力。",
+        "对 LLM/Agent 有强烈兴趣，学习和动手能力强，能理解技术、完成实验并分析解决问题。",
+        "每周4天及以上，连续实习6个月及以上。",
+        "岗位职责涉及 RAG、Tool Use、Planning、Memory、Context 能力实验开发、Agent 评测集与数据建设、用户 Case/Agent Trajectory 分析、论文复现与原型开发、产品实验。"
+      ],
+      "preferred": [
+        "有 RAG、Agent、LLM 应用、模型训练等课程、科研、开源或个人项目经验。",
+        "有 LLM/Agent 论文、科研经历、算法竞赛成绩、优秀开源项目或技术社区贡献。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "小红书官方校园招聘站独立岗位页，职位 ID 为22473。"
+    },
+    {
+      "url": "https://job.xiaohongshu.com/campus/position/15615",
+      "title": "Agent开发实习生",
+      "employer": "小红书",
+      "location": "北京/上海",
+      "degree": "大学本科或以上学历",
+      "graduation_year": null,
+      "employment_type": "实习",
+      "recruiting_dates": null,
+      "availability": "未知。小红书官方岗位页未标明发布日期或招聘截止日期。",
+      "requirements": [
+        "计算机基础扎实，熟悉常用数据结构与算法。",
+        "熟练掌握 Java，具备代码设计与编写能力，能够应用设计模式。",
+        "熟练应用 SpringBoot、MySQL、Redis、RocketMQ、Kafka、ElasticSearch 等后端框架与技术组件，深入理解相关核心原理。",
+        "了解 LangChain、Semantic Kernel、OpenAI API 或主流大模型调用方式等 Agent 开发技术栈。",
+        "每周至少出勤4天，实习时间3个月以上。",
+        "岗位职责涉及笔记发布后端与编辑工具、需求分析和系统设计、性能稳定性及 Agent 工具调用、工作流编排、多智能体协作研发。"
+      ],
+      "preferred": [
+        "对 Prompt 工程、Function Calling、Agent 编排有认知或实践经验。",
+        "能尽快入职，实习时间4个月以上。",
+        "参与过实际后端服务开发，有线上项目经验。",
+        "有 AI Agent、RAG、工作流引擎项目或 Demo，了解 ReAct、Plan-and-Execute 等设计模式。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "小红书官方校园招聘站独立岗位页，职位 ID 为15615。"
+    },
+    {
+      "url": "https://talent.baidu.com/jobs/detail/INTERN/3f1abb65-3c2b-460b-bd53-51c617f576f6",
+      "title": "AI解决方案实习生（J104935）",
+      "employer": "百度",
+      "location": "上海",
+      "degree": null,
+      "graduation_year": null,
+      "employment_type": "日常实习",
+      "recruiting_dates": "岗位页可见日期为2026-08-31。页面未进一步标明该日期类型及投递截止日期。",
+      "availability": "未知。岗位页有2026-08-31日期，未标明招聘截止日期或当前是否继续接收申请。",
+      "requirements": [
+        "每周可实习5天及以上，可稳定实习3个月以上。",
+        "熟悉主流大模型基础能力，了解 Prompt 调优、RAG、Agent 等概念。",
+        "自驱力和责任心强，工作严谨细致、执行力强，能持续跟进任务并完成问题闭环。",
+        "岗位职责涉及行业与需求调研、Prompt 设计调优和代码迭代、评测案例集与质量校验、系统测试和问题归因、千帆平台客户技术支持、SOP 的 Skill 化封装。"
+      ],
+      "preferred": [
+        "能够连续实习6个月。",
+        "能熟练使用 Cursor、Codex、Claude Code 等主流 AI 开发工具。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "百度官方校园招聘站独立岗位页。页面标注 ACG、上海、日常实习及职位代码 J104935，正文未标明学历或毕业年份。"
+    },
+    {
+      "url": "https://www.aidynamic.com/home/joinDetail/51",
+      "title": "人工智能实习生",
+      "employer": "掌动智能",
+      "location": null,
+      "degree": "本科及以上学历",
+      "graduation_year": null,
+      "employment_type": "实习",
+      "recruiting_dates": null,
+      "availability": "未知。企业官网岗位页未标明发布日期或招聘截止日期。",
+      "requirements": [
+        "计算机、软件工程、人工智能、数据科学等相关专业。",
+        "熟练掌握 Python，具备良好编码习惯，熟悉数据结构、算法、操作系统与网络等计算机基础。",
+        "具备责任感、学习能力、逻辑思维、主动解决问题的意识及团队合作能力，对大模型应用开发有兴趣。",
+        "岗位正文未明确实习周期和每周出勤天数。投递命名格式中的“实习3个月”为示例。",
+        "岗位职责涉及功能开发与故障排查、数据清洗和特征工程、模型训练调优与评估、基于 LLM 的智能体逻辑设计、Function Calling、提示词优化与效果迭代、技术文档。"
+      ],
+      "preferred": [
+        "有使用 Pandas、NumPy、Scikit-learn、PyTorch/TensorFlow 等进行数据处理、特征工程或模型训练的实际项目或研究经验。",
+        "有基于 LangChain、LlamaIndex 等开发智能体、AI 应用或进行提示词工程实践。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "掌动智能企业官网独立岗位页，页面提供 aidynamic.com 同域人事投递邮箱。岗位页未标明工作城市。"
+    }
+  ]
+}

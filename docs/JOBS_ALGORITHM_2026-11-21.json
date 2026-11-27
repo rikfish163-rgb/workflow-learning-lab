@@ -1,0 +1,409 @@
+{
+  "retrieved_on": "2026-11-21",
+  "workstream": "C",
+  "sources_reviewed": 75,
+  "search_calls": 5,
+  "fetched_urls_count": 12,
+  "jobs": [
+    {
+      "url": "https://job.xiaohongshu.com/campus/position/21010",
+      "title": "【2027校招】增长算法工程师-社区增长",
+      "employer": "小红书",
+      "location": "北京、上海",
+      "degree": "本科及以上",
+      "graduation_year": "2027届",
+      "employment_type": "校园招聘（2027届）",
+      "recruiting_dates": {
+        "published_on": null,
+        "updated_on": null,
+        "application_start": null,
+        "application_end": null
+      },
+      "availability": "unknown",
+      "requirements": [
+        "本科及以上学历，熟练掌握Java/C++/Scala/Python中至少一种编程语言。",
+        "熟悉Linux系统及常用Shell命令。",
+        "职责覆盖增长场景推荐算法的召回、排序、策略、多模态与LLM，以及消息PUSH的时机、频次、内容生成和用户拉新、活跃。",
+        "职责涉及新用户及流失用户广告触达、价值预估、RTA出价、素材优选、Agent投放，以及因果推断和强化学习在增长中的应用。"
+      ],
+      "preferred": [
+        "计算机等相关专业优先。",
+        "了解Hadoop、MapReduce、Spark、Hive等大数据处理工具优先。",
+        "有成功的推荐算法、用户增长或广告投放相关项目经历优先。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "official_career_page"
+    },
+    {
+      "url": "https://campus-talent.alibaba.com/campus/position/199910100003",
+      "title": "时空实验室实习生",
+      "employer": "高德（阿里巴巴集团）",
+      "location": "北京",
+      "degree": "本科及以上在读",
+      "graduation_year": "官方毕业日期范围为2027-05-31至2029-12-31，覆盖部分2027届",
+      "employment_type": "研究型实习（Alibaba Research Intern）",
+      "recruiting_dates": {
+        "published_on": null,
+        "updated_on": "2026-11-04",
+        "application_start": null,
+        "application_end": null
+      },
+      "availability": "unknown",
+      "requirements": [
+        "本科及以上学历在读。",
+        "扎实的Python/SQL功底，熟悉Pandas、Scikit-learn等数据分析与建模工具。",
+        "熟悉XGBoost/LightGBM/CatBoost中至少一种树模型框架。",
+        "了解NLP基础方法，包括分词、词向量、预训练模型等。",
+        "具备业务理解力与沟通能力，能把模糊的业务问题转化为清晰的数据问题。",
+        "每周实习4天以上，实习期3个月以上。",
+        "职责覆盖时空数据清洗、加工、特征工程、选址推荐和客流预测模型，以及基于Hive/Spark/MaxCompute的海量数据离线与实时处理和数据管道稳定性。"
+      ],
+      "preferred": [
+        "计算机、统计学、GIS、运筹学、数据科学等相关专业优先。",
+        "有表格数据建模经验、大模型应用经验优先。",
+        "有Spark/Hive/MaxCompute大数据处理经验，或GIS、时空数据背景优先。",
+        "可长期实习者优先。",
+        "参与过选址、客流预测、市场分析项目，或有Kaggle/天池竞赛获奖经历为加分项。",
+        "对零售、餐饮、连锁业态有浓厚兴趣为加分项。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "official_career_page"
+    },
+    {
+      "url": "https://www.nowcoder.com/jobs/detail/448675",
+      "title": "算法工程师（正文岗位为微信搜索-视频搜索排序算法工程师实习）",
+      "employer": "腾讯WXG（发布主体为腾讯科技（上海）有限公司）",
+      "location": "北京",
+      "degree": "本科、硕士或博士在读",
+      "graduation_year": "2027年毕业的校招实习生，或日常实习生",
+      "employment_type": "校招实习或日常实习，表现优秀者有转正机会",
+      "recruiting_dates": {
+        "published_on": null,
+        "updated_on": null,
+        "application_start": null,
+        "application_end": null
+      },
+      "availability": "unknown",
+      "requirements": [
+        "计算机科学、人工智能、数学等相关专业本科/硕士/博士在读。",
+        "熟悉Python/C++编程，了解PyTorch/TensorFlow等深度学习框架。",
+        "具备扎实的机器学习、深度学习和数学基础，熟悉推荐系统或搜推广业务场景，具备代码实现能力。",
+        "正文要求实习4个月以上、每周3天以上，页顶另显示最少3个月。",
+        "职责覆盖搜索精排模型优化，提升CTR、CVR、完播等指标，以及特征工程、样本构建、模型训练到线上Serving的全链路优化。",
+        "职责涉及LLM及Agent技术在搜索场景中的应用和前沿研究落地。"
+      ],
+      "preferred": [
+        "有推荐系统、搜索排序项目经验或论文发表为加分项。",
+        "有大厂相关实习经历，熟悉LLM及Agent技术为加分项。",
+        "了解大规模稀疏特征建模、在线学习、模型压缩等工业实践为加分项。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "employer_authored_nowcoder_posting"
+    },
+    {
+      "url": "https://www.nowcoder.com/jobs/detail/458268",
+      "title": "AI算法工程师（推荐排序方向）(A40575)",
+      "employer": "去哪儿旅行（北京趣拿信息技术有限公司）",
+      "location": "北京",
+      "degree": "本科及以上",
+      "graduation_year": "2027届，2026年9月至2027年8月毕业",
+      "employment_type": "校园招聘（2027届）",
+      "recruiting_dates": {
+        "published_on": null,
+        "updated_on": null,
+        "application_start": "2026-08-06",
+        "application_end": "2026-10-01"
+      },
+      "availability": "historical",
+      "requirements": [
+        "2026年9月至2027年8月毕业的应届生，本科及以上学历，计算机、人工智能、统计学、数学、自动化、软件工程等相关专业。",
+        "扎实的算法与机器学习基础，熟练掌握机器学习、深度学习、最优化、数据挖掘理论，熟悉分类、回归、排序、聚类、序列建模等算法。",
+        "熟练使用Python，熟悉PyTorch/TensorFlow中任一种框架，具备完整的模型训练、调参、评估和实验落地经验。",
+        "熟悉常用数据结构与算法，具备逻辑思维、问题拆解和数据分析能力。",
+        "具备工程素养，熟悉数据处理、离线训练、在线服务、A/B实验流程。",
+        "自驱、学习能力优秀，善于跟进前沿技术，具备沟通协作能力和团队意识，能承受快速迭代节奏。",
+        "职责覆盖特征工程、样本构建、模型选型、训练调优、离线评估、在线A/B实验，以及算法服务上线、部署、性能调优、高并发与低延迟运行。"
+      ],
+      "preferred": [
+        "有推荐、搜索、广告、NLP、大模型应用、时序预测、用户行为建模相关项目或实习经历优先。",
+        "有算法落地、指标优化实战经验优先。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "employer_authored_nowcoder_posting"
+    },
+    {
+      "url": "https://www.nowcoder.com/jobs/detail/439709",
+      "title": "全球化电商推荐大模型-Bravo Star-阿里巴巴2027届实习生",
+      "employer": "阿里巴巴集团（阿里国际智能技术推荐算法团队）",
+      "location": "北京",
+      "degree": "硕士及以上，博士优先（页面标签为本科，正文明确要求硕士及以上）",
+      "graduation_year": "2027届（岗位标题明确，正文未列具体毕业日期范围）",
+      "employment_type": "实习（2027届，页面归类为校招）",
+      "recruiting_dates": {
+        "published_on": null,
+        "updated_on": null,
+        "application_start": "2026-07-14",
+        "application_end": "2027-07-14"
+      },
+      "availability": "unknown",
+      "requirements": [
+        "计算机、人工智能、电子信息、数学等相关专业硕士及以上学历。",
+        "精通Python/C++/Java中的一种或多种，熟悉TensorFlow/PyTorch等深度学习框架。",
+        "熟悉推荐系统核心算法，包括协同过滤、CTR预估、深度学习推荐模型等。",
+        "具备科研能力、沟通能力和团队协作精神，热爱技术。",
+        "职责覆盖LLM、多模态学习在推荐系统中的研究与工程落地，包括生成式召回、排序及推荐大模型训练、推理和应用，提升准确性、多样性与可解释性。"
+      ],
+      "preferred": [
+        "博士优先。",
+        "有推荐系统实际项目经验优先。",
+        "有LLM或多模态建模方向经验优先。",
+        "在KDD、NeurIPS、WWW、RecSys等顶会发表论文者优先。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "employer_authored_nowcoder_posting"
+    },
+    {
+      "url": "https://www.nowcoder.com/jobs/detail/442701",
+      "title": "AI应用工程师实习生（2027届实习）",
+      "employer": "上海华为技术有限公司（云核产品线AI能力中心和AI底座）",
+      "location": "上海",
+      "degree": "本科及以上",
+      "graduation_year": "2027届（岗位标题明确，正文未列具体毕业日期范围）",
+      "employment_type": "实习（2027届）",
+      "recruiting_dates": {
+        "published_on": null,
+        "updated_on": null,
+        "application_start": "2026-03-26",
+        "application_end": "2028-04-27"
+      },
+      "availability": "unknown",
+      "requirements": [
+        "计算机、数学、AI相关专业本科及以上学历。",
+        "熟练掌握Python/C++，具备扎实的编程和算法基础。",
+        "熟悉PyTorch/TensorFlow等至少一种深度学习框架。",
+        "了解Transformer、BERT、GPT等主流模型原理。",
+        "具备团队协作和沟通能力。",
+        "职责覆盖模型转换、推理优化、服务封装、高性能与低延迟推理服务，以及C++推理引擎在CPU/GPU/NPU上的优化。",
+        "职责涉及多模型管理、动态调度、性能瓶颈与内存占用问题排查，并配合算法团队完成模型迭代和上线。"
+      ],
+      "preferred": [
+        "有ONNX、TensorRT、vLLM等模型部署经验优先。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "employer_authored_nowcoder_posting"
+    },
+    {
+      "url": "https://job.xiaohongshu.com/campus/position/22069",
+      "title": "【2027校招】Dots-Post-Training算法工程师",
+      "employer": "小红书",
+      "location": "北京、上海",
+      "degree": "本科及以上",
+      "graduation_year": "2027届",
+      "employment_type": "校园招聘（2027届）",
+      "recruiting_dates": {
+        "published_on": null,
+        "updated_on": null,
+        "application_start": null,
+        "application_end": null
+      },
+      "availability": "unknown",
+      "requirements": [
+        "本科及以上学历。",
+        "扎实的机器学习与深度学习基础，熟练掌握PyTorch/JAX/TensorFlow等任一框架。",
+        "熟悉SFT、RLHF、DPO、RLAIF等后训练常用技术，或具备相关项目、竞赛、论文经验。",
+        "具备实验设计与问题定位能力，能独立分析大模型在不同数据分布和任务场景下的表现。",
+        "善于沟通和团队协作，能在快速迭代中分享想法、推动落地。",
+        "职责覆盖SFT、RM、RLHF/RLAIF/RLVF后训练流水线，偏好采集和数据质量评估、多模态强化学习环境与奖励体系、工具使用和推理能力提升。",
+        "职责涉及长期记忆、个性化与终身学习，以及安全评估、红队测试和自动化评测框架，量化幻觉、稳定性和价值观一致性。"
+      ],
+      "preferred": [
+        "计算机等相关专业方向优先。",
+        "有深度参与贡献的ICML、NeurIPS、ICLR、ACL、CVPR等顶会论文为加分项。",
+        "有ACM-ICPC、NOI/IOI、Kaggle等竞赛奖项为加分项。",
+        "参与过开源或闭源大模型Alignment/Post-Training项目为加分项。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "official_career_page"
+    },
+    {
+      "url": "https://www.nowcoder.com/jobs/detail/461360",
+      "title": "（ASP Intern）LLM-大模型强化学习算法工程师",
+      "employer": "Shopee（深圳虾皮信息科技有限公司，Compass大模型团队）",
+      "location": "北京、上海、海外（海外具体地点未列）",
+      "degree": "本科高年级、硕士或博士在读",
+      "graduation_year": "2027届（页面毕业要求明确）",
+      "employment_type": "实习（ASP Intern，页面归类为校招）",
+      "recruiting_dates": {
+        "published_on": null,
+        "updated_on": null,
+        "application_start": "2026-08-18",
+        "application_end": "2026-12-31"
+      },
+      "availability": "unknown",
+      "requirements": [
+        "计算机、人工智能、机器学习、数学等相关专业本科高年级、硕士或博士在读。",
+        "熟悉机器学习和深度学习基础，了解大模型训练、微调或post-training基本流程。",
+        "对强化学习有基础理解。",
+        "熟练使用Python，熟悉PyTorch，具备工程实现和实验分析能力。",
+        "对AI Agent、工具调用、RAG、多轮推理、任务规划、代码智能体或浏览器智能体有兴趣或实践经验。",
+        "能独立阅读英文论文，具备问题拆解、实验设计和结果分析能力。",
+        "每周可实习4天及以上。",
+        "职责覆盖长程Agent训练与评测环境，PPO、GRPO、DPO/RLHF/RLAIF等方法研究实现，轨迹级、过程级和可验证奖励，任务成功率和轨迹质量分析。",
+        "职责涉及任务生成、轨迹过滤、失败样本挖掘、偏好与合成数据、蒸馏数据，以及消融实验和Agent失败模式分析。"
+      ],
+      "preferred": [
+        "熟悉PPO、GRPO、reward modeling、policy optimization、credit assignment等概念者优先。",
+        "实习期3个月以上优先。",
+        "有LLM post-training、RLHF、RLAIF、DPO、PPO、GRPO、verl、TRL、Ray、vLLM经验为加分项。",
+        "熟悉SWE-bench、WebArena、OSWorld、GAIA、ALFWorld、WebShop、BrowseComp等Agent或长程任务benchmark为加分项。",
+        "有coding/browser/workflow/multi-agent/tool-use agent项目经验为加分项。",
+        "有自动评测、奖励设计、轨迹分析、沙箱执行、Docker或容器环境经验为加分项。",
+        "发表过NeurIPS、ICLR、ICML、ACL、EMNLP、AAAI等相关论文，或有高质量开源项目为加分项。",
+        "有算法竞赛、Kaggle、ACM/ICPC、系统工程或复杂工程项目经验为加分项。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "employer_authored_nowcoder_posting"
+    },
+    {
+      "url": "https://www.nowcoder.com/jobs/detail/461423",
+      "title": "（27届 ASP）AI-Agent后训练算法工程师",
+      "employer": "Shopee（深圳虾皮信息科技有限公司）",
+      "location": "北京",
+      "degree": "全日制在读硕士或博士（页面标签为本科，正文明确限定硕博）",
+      "graduation_year": "2027年毕业",
+      "employment_type": "校园招聘（2027届ASP，页面未明确实习或正式全职）",
+      "recruiting_dates": {
+        "published_on": null,
+        "updated_on": null,
+        "application_start": "2026-08-18",
+        "application_end": "2026-12-31"
+      },
+      "availability": "unknown",
+      "requirements": [
+        "计算机、人工智能、机器学习等相关专业全日制在读硕士或博士，2027年毕业。",
+        "扎实的Python/C++基础，熟悉大模型数据构建、训练、评测、部署及原型开发全流程。",
+        "理解Transformer、LLM、SFT、RLHF、DPO、reward model、instruction tuning等基础概念。",
+        "具备数据敏感度，能从bad case归纳问题类型并设计对应训练样本。",
+        "具备问题分析能力、团队协作精神，对AI前沿技术有好奇心和自驱力。",
+        "职责覆盖SFT/DPO/KTO/RLAIF实验、数据清洗与样本构造、偏好数据和自动化合成数据pipeline、LLM-as-judge与人工抽检。",
+        "职责涉及指令遵循、多步推理、工具调用、JSON/schema输出、长上下文、个性化记忆等评测，以及消融实验、数据配比和失败案例分析。"
+      ],
+      "preferred": [
+        "有SFT、LoRA、DPO、KTO、RLHF/RLAIF、reward model相关项目经验为加分项。",
+        "熟悉DeepSpeed、FSDP、vLLM、SGLang、LLaMA-Factory、ms-swift等训练或推理框架为加分项。",
+        "有instruction tuning、偏好数据构建、LLM-as-judge、数据合成、自动化评测经验为加分项。",
+        "做过Agent、Function Calling、Tool Use、RAG、多轮对话、代码模型或数学推理训练数据为加分项。",
+        "在NeurIPS、ICML、ICLR、ACL、EMNLP等顶会发表论文，或有知名开源项目贡献者优先。",
+        "有相关竞赛获奖经历者优先。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "employer_authored_nowcoder_posting"
+    },
+    {
+      "url": "https://campus.10jqka.com.cn/job/detail?id=2170",
+      "title": "基座后训练算法工程师（强化学习方向）",
+      "employer": "同花顺",
+      "location": "杭州",
+      "degree": "本科及以上",
+      "graduation_year": "2027届",
+      "employment_type": "校园招聘（2027届）",
+      "recruiting_dates": {
+        "published_on": null,
+        "updated_on": null,
+        "application_start": null,
+        "application_end": null
+      },
+      "availability": "unknown",
+      "requirements": [
+        "本科及以上学历。",
+        "熟悉大语言模型与智能体基本原理，深入理解SFT、偏好学习、强化学习的训练流程与失效模式。",
+        "熟悉PPO、GRPO等策略优化算法，熟练使用verl、OpenRLHF、TRL等主流后训练框架。",
+        "具备扎实的Python与PyTorch编程能力，能独立完成数据构建、训练、评测的完整闭环。",
+        "具备问题分析和实验研究能力，能设计可信的对照实验并给出可归因的结论。",
+        "具备抽象、沟通与业务理解能力，能将复杂业务问题转化为清晰的模型能力目标。",
+        "职责覆盖金融任务SFT/DPO/RLHF/RLVR后训练，规则奖励、可验证奖励、Reward Model和Judge Model训练校准，以及Agentic RL多轮采样、工具环境和长程信用分配。",
+        "职责涉及熵坍缩、能力遗忘、KL失控的诊断与治理，以及能力归因和训练迭代。"
+      ],
+      "preferred": [
+        "计算机、人工智能、数学、统计学等相关专业优先。",
+        "有千亿级模型后训练完整落地经验，主导过SFT或RL方案设计者优先。",
+        "有Agentic RL、长程任务训练或多轮工具调用训练环境建设经验优先。",
+        "熟悉Ray、Kubernetes，以及vLLM、SGLang、Megatron-LM、DeepSpeed等训练或推理框架优先。",
+        "在ICML、ICLR、NeurIPS、ACL等会议发表高质量论文，或参与有影响力的大模型开源项目优先。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "official_career_page"
+    },
+    {
+      "url": "https://www.nowcoder.com/jobs/detail/439322",
+      "title": "AI应用算法工程师-阿里巴巴2027届实习生",
+      "employer": "阿里巴巴集团",
+      "location": "广州、上海、杭州、北京",
+      "degree": "优秀本科生不受限制，硕士/博士优先",
+      "graduation_year": "2027届（岗位标题明确，正文未列具体毕业日期范围）",
+      "employment_type": "实习（2027届，页面归类为校招）",
+      "recruiting_dates": {
+        "published_on": null,
+        "updated_on": null,
+        "application_start": "2026-07-16",
+        "application_end": "2027-07-16"
+      },
+      "availability": "unknown",
+      "requirements": [
+        "计算机、数学、统计学等相关专业，正文明确优秀本科生不受限制。",
+        "理解Transformer/LLM架构、演进原理与局限，具备SFT/DPO/RL等后训练与迭代能力，含数据、评估、优化，并有实践经验和深刻认知。",
+        "能进行任务拆解与多Agent协作，熟悉RAG、Memory、Tool-Use，包括MCP或类似协议、Skills，并能工程化落地。",
+        "具备Data-centric AI意识，精通后训练所需高质量数据挖掘与构造。",
+        "能搭建autorater/LLM-as-judge、离线评测、A/B评估闭环，具备测试、调试、review、安全/隐私和质量门禁能力，能基于评测定位问题。",
+        "能通过Vibe Coding快速构建原型，理解分布式系统、数据库和计算机系统基础，精通至少一门语言，熟练掌握Python与PyTorch，熟悉Git和命令行。",
+        "了解Megatron-LM、vLLM、DeepSpeed/FSDP等大模型训练与推理框架。",
+        "对AI与前沿技术有热情，能独立阅读论文或技术报告、快速复现和落地，重视代码的简洁、可维护与可扩展。",
+        "职责按一个或多个方向分工，覆盖数据采集、清洗、标注与版本质量管理，SFT/PPO/GRPO后训练，离线基准与线上A/B、Bandit实验，以及生产交付、稳定性与成本。"
+      ],
+      "preferred": [
+        "硕士/博士优先。",
+        "有ACL、EMNLP、ICLR、NeurIPS、ICML等顶会论文、高影响项目或开源贡献为加分项。",
+        "有Agentic RL训练实操经验优先。",
+        "独立开发过有一定影响力的AI应用优先。",
+        "有合成数据或动作轨迹构建实践经验优先。",
+        "具备复杂多步任务的量化评估能力优先。",
+        "有分布式训练、大规模数据处理经验，含Hadoop/MaxCompute，为加分项。",
+        "对主流AI开源项目有贡献者优先。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "employer_authored_nowcoder_posting"
+    },
+    {
+      "url": "https://www.nowcoder.com/jobs/detail/439584",
+      "title": "千问Qwen基础大模型前沿技术研究-阿里星-阿里巴巴2027届实习生",
+      "employer": "阿里巴巴集团（通义实验室Qwen团队）",
+      "location": "上海、杭州、北京",
+      "degree": "全球Top高校相关领域应届博士或顶尖硕士（页面标签为本科，正文限定博士/顶尖硕士）",
+      "graduation_year": "2027届（标题为实习生，正文使用应届博士/顶尖硕士毕业生表述，未列具体毕业日期范围）",
+      "employment_type": "实习（2027届，页面归类为校招，正文使用应届毕业生条件）",
+      "recruiting_dates": {
+        "published_on": null,
+        "updated_on": null,
+        "application_start": "2026-03-18",
+        "application_end": "2027-03-18"
+      },
+      "availability": "unknown",
+      "requirements": [
+        "来自全球Top高校计算机科学、人工智能、数学、物理或相关领域的应届博士或顶尖硕士毕业生。",
+        "在深度学习、大规模模型训练、优化算法、生成式模型、自监督学习等领域有扎实理论和实践，并至少在一个方向产生具有行业影响力的创新成果。",
+        "任职要求明确需以第一作者身份发表多篇国际顶级会议或期刊论文，或在开源社区、竞赛中展示引领性研究成果，论文与开源/竞赛成果是可替代路径。",
+        "具备独立思考与系统性研究能力，对基础模型前沿问题有持续热情。",
+        "扎实的代码功底，熟悉PyTorch/TensorFlow等框架，能够高效实现复杂模型结构并进行大规模训练。",
+        "持续关注前沿研究，具备跨学科视野和协作意识，能与工程、产品团队推动成果落地。",
+        "职责方向可选一个或多个，覆盖预训练与后训练、知识蒸馏、全模态模型、Coding/GUI Agent、训练数据管线、推理优化、评估与安全体系。"
+      ],
+      "preferred": [
+        "能独立应用技术解决复杂问题，主导或深度参与有影响力项目者优先。",
+        "曾参与千卡集群项目者优先。",
+        "有ACM/ICPC、Topcoder等编程比赛获奖经历者优先。"
+      ],
+      "evidence_status": "full_text_verified",
+      "source_type": "employer_authored_nowcoder_posting"
+    }
+  ]
+}

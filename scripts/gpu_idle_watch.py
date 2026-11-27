@@ -10,7 +10,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from wll.gpu_idle import IdleTracker, parse_snapshot
+from wll.gpu_idle import MAX_JOB_SECONDS, IdleTracker, parse_snapshot
 from wll.gpu_policy import query_smi
 from wll.storage import atomic_json
 
@@ -98,7 +98,8 @@ def main():
                             raise RuntimeError("job ticket already exists; no automatic repeat")
                         if (not isinstance(job["argv"], list) or not job["argv"]
                                 or any(not isinstance(x, str) for x in job["argv"])
-                                or not 1 <= job["max_runtime_seconds"] <= 7200):
+                                or type(job["max_runtime_seconds"]) is not int
+                                or not 1 <= job["max_runtime_seconds"] <= MAX_JOB_SECONDS):
                             raise ValueError("invalid queued command")
                         atomic_json(ticket_path, ticket)
                         result = {"job_id": job_id, "status": "dispatching", "gpu_index": selected,

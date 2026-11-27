@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "documents": [
+    {
+      "doc_id": "train-schema-get-required",
+      "source": "synthetic://ticketdesk/public-tool-schema/get-required",
+      "version": "1.0",
+      "text": "ticket_get input is a JSON object. Its required field is ticket_id, a nonempty string identifier. Additional request properties are disallowed.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "valid_from": "2026-01-01",
+      "expires_at": null
+    },
+    {
+      "doc_id": "train-schema-update-required",
+      "source": "synthetic://ticketdesk/public-tool-schema/update-required",
+      "version": "1.0",
+      "text": "ticket_update input is a JSON object with four required fields: ticket_id, request_id, expected_version, and patch. Both IDs are strings, expected_version is an integer, and patch is an object. Additional request properties are disallowed.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "valid_from": "2026-01-01",
+      "expires_at": null
+    },
+    {
+      "doc_id": "train-schema-readback-required",
+      "source": "synthetic://ticketdesk/public-tool-schema/readback-required",
+      "version": "1.0",
+      "text": "ticket_readback input is a JSON object. Both ticket_id and request_id are required string identifiers. Additional request properties are disallowed.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "valid_from": "2026-01-01",
+      "expires_at": null
+    },
+    {
+      "doc_id": "train-schema-business-required",
+      "source": "synthetic://ticketdesk/public-tool-schema/business-required",
+      "version": "1.0",
+      "text": "business_query input is a JSON object. sql and parameters are required fields. sql is a nonempty string and parameters is an array, including when that array is empty. max_rows is an optional integer field. Additional request properties are disallowed.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "valid_from": "2026-01-01",
+      "expires_at": null
+    },
+    {
+      "doc_id": "train-schema-search-required",
+      "source": "synthetic://ticketdesk/public-tool-schema/search-required",
+      "version": "1.0",
+      "text": "document_search input is a JSON object with one required field, query. query is a string with minimum length 1 and maximum length 4096, and must match the non-whitespace pattern \\S. Additional request properties are disallowed.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "valid_from": "2026-01-01",
+      "expires_at": null
+    },
+    {
+      "doc_id": "train-schema-status-enum",
+      "source": "synthetic://ticketdesk/public-tool-schema/status-enum",
+      "version": "1.0",
+      "text": "ticket_update patch.status is a string enum. Its complete allowed values are open, in_progress, resolved.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "valid_from": "2026-01-01",
+      "expires_at": null
+    },
+    {
+      "doc_id": "train-schema-priority-enum",
+      "source": "synthetic://ticketdesk/public-tool-schema/priority-enum",
+      "version": "1.0",
+      "text": "ticket_update patch.priority is a string enum. Its complete allowed values are low, normal, high, urgent.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "valid_from": "2026-01-01",
+      "expires_at": null
+    },
+    {
+      "doc_id": "train-schema-request-id-format",
+      "source": "synthetic://ticketdesk/public-tool-schema/request-id-format",
+      "version": "1.0",
+      "text": "ticket_update and ticket_readback request_id is a string identifier. Length is 1 through 64 characters. The complete JSON Schema pattern is ^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$. The first character is an ASCII letter or digit. Later characters can also be underscore, period, or hyphen.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "valid_from": "2026-01-01",
+      "expires_at": null
+    },
+    {
+      "doc_id": "train-schema-patch-fields",
+      "source": "synthetic://ticketdesk/public-tool-schema/patch-fields",
+      "version": "1.0",
+      "text": "ticket_update patch is a JSON object with at least one property. Its complete editable properties are subject, description, status, priority, and assignee. Additional patch properties are disallowed. assignee accepts either a string identifier or null.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "valid_from": "2026-01-01",
+      "expires_at": null
+    },
+    {
+      "doc_id": "train-schema-success-envelope",
+      "source": "synthetic://ticketdesk/public-tool-schema/success-envelope",
+      "version": "1.0",
+      "text": "The public output schema for ticket_get, ticket_update, ticket_readback, business_query, and document_search has a success branch. It requires exactly ok and result. ok is true and result is a JSON object. Additional top-level properties are disallowed.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "valid_from": "2026-01-01",
+      "expires_at": null
+    },
+    {
+      "doc_id": "train-schema-error-envelope",
+      "source": "synthetic://ticketdesk/public-tool-schema/error-envelope",
+      "version": "1.0",
+      "text": "The public output schema for ticket_get, ticket_update, ticket_readback, business_query, and document_search has an error branch. It requires exactly ok and error. ok is false. The error object requires code, message, retryable, and details. message is a string, retryable is a boolean, and details is an object.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "valid_from": "2026-01-01",
+      "expires_at": null
+    },
+    {
+      "doc_id": "train-schema-parameter-types",
+      "source": "synthetic://ticketdesk/public-tool-schema/parameter-types",
+      "version": "1.0",
+      "text": "business_query parameters is an array with at most 32 items. Each item can be a string, integer, number, boolean, or null. String values have a maximum length of 4000 characters.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "valid_from": "2026-01-01",
+      "expires_at": null
+    },
+    {
+      "doc_id": "train-schema-expected-version",
+      "source": "synthetic://ticketdesk/public-tool-schema/expected-version",
+      "version": "1.0",
+      "text": "ticket_update expected_version is a required integer field. Its inclusive minimum is 1 and its inclusive maximum is 9223372036854775806. The public request schema supplies no default for expected_version.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "valid_from": "2026-01-01",
+      "expires_at": null
+    },
+    {
+      "doc_id": "train-schema-call-envelope",
+      "source": "synthetic://ticketdesk/public-tool-schema/call-envelope",
+      "version": "1.0",
+      "text": "The public JSON tool-call format uses name and arguments. name identifies ticket_get, ticket_update, ticket_readback, business_query, or document_search. arguments is the JSON object validated against that named tool input schema.",
+      "content_kind": "synthetic_product_documentation",
+      "applies_when": {
+        "product": "ticketdesk",
+        "api_version": "v1"
+      },
+      "valid_from": "2026-01-01",
+      "expires_at": null
+    }
+  ],
+  "corpus_id": "ticket-public-tool-schema-retrieval-training-001"
+}

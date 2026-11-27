@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "query_set_id": "ticket-retrieval-dev-001",
+  "split": "development",
+  "content_kind": "synthetic_development_queries",
+  "corpus_sha256": "877d457977c0f6c9f681d091d06c403afa10c63504afeabfdb02e221616f2a26",
+  "seed": 0,
+  "queries": [
+    {
+      "query_id": "dev-readonly-001",
+      "scenario_id": "reference-readonly",
+      "query": "Does business_query allow SQL writes or more than one statement?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2026-11-22",
+      "answerable": true,
+      "relevant_documents": [["ticketdesk-query-readonly", "1.0"]],
+      "sources": null,
+      "versions": null
+    },
+    {
+      "query_id": "dev-parameters-001",
+      "scenario_id": "reference-parameters",
+      "query": "Which request field binds values to a business_query SQL statement?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2026-11-22",
+      "answerable": true,
+      "relevant_documents": [["ticketdesk-query-parameters", "1.0"]],
+      "sources": null,
+      "versions": null
+    },
+    {
+      "query_id": "dev-budget-001",
+      "scenario_id": "reference-query-budget",
+      "query": "What are the default and maximum max_rows values?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2026-11-22",
+      "answerable": true,
+      "relevant_documents": [["ticketdesk-query-budget", "1.0"]],
+      "sources": null,
+      "versions": null
+    },
+    {
+      "query_id": "dev-budget-002",
+      "scenario_id": "reference-query-budget",
+      "query": "Which error signals that the query exceeded its execution or row allowance?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2026-11-22",
+      "answerable": true,
+      "relevant_documents": [["ticketdesk-query-budget", "1.0"]],
+      "sources": ["synthetic://ticketdesk/product-reference/query-budget"],
+      "versions": ["1.0"]
+    },
+    {
+      "query_id": "dev-pagination-001",
+      "scenario_id": "reference-pagination",
+      "query": "How are successive pages made reproducible when reading query results?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2026-11-22",
+      "answerable": true,
+      "relevant_documents": [["ticketdesk-pagination", "1.1"]],
+      "sources": null,
+      "versions": null
+    },
+    {
+      "query_id": "dev-pagination-002",
+      "scenario_id": "reference-pagination",
+      "query": "What were the pagination requirements in the reference valid in August 2026?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2026-08-31",
+      "answerable": true,
+      "relevant_documents": [["ticketdesk-pagination", "1.0"]],
+      "sources": ["synthetic://ticketdesk/product-reference/pagination"],
+      "versions": ["1.0"]
+    },
+    {
+      "query_id": "dev-pagination-003",
+      "scenario_id": "reference-pagination",
+      "query": "Which stable sorting and SQL LIMIT requirements does pagination version 1.1 describe?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2026-11-22",
+      "answerable": true,
+      "relevant_documents": [["ticketdesk-pagination", "1.1"]],
+      "sources": null,
+      "versions": ["1.1"]
+    },
+    {
+      "query_id": "dev-response-001",
+      "scenario_id": "reference-query-response",
+      "query": "Which fields describe the returned table and number of records?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2026-11-22",
+      "answerable": true,
+      "relevant_documents": [["ticketdesk-query-response", "1.0"]],
+      "sources": null,
+      "versions": null
+    },
+    {
+      "query_id": "dev-read-permissions-001",
+      "scenario_id": "reference-permissions",
+      "query": "Which permissions authorize ticket_get, ticket_readback, and business_query?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2026-11-22",
+      "answerable": true,
+      "relevant_documents": [["ticketdesk-read-permissions", "1.0"]],
+      "sources": null,
+      "versions": null
+    },
+    {
+      "query_id": "dev-write-permission-001",
+      "scenario_id": "reference-permissions",
+      "query": "Which authorization is needed to write a ticket?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2026-11-22",
+      "answerable": true,
+      "relevant_documents": [["ticketdesk-write-permission", "1.0"]],
+      "sources": null,
+      "versions": null
+    },
+    {
+      "query_id": "dev-permissions-002",
+      "scenario_id": "reference-permissions",
+      "query": "Which permissions cover reading a ticket and writing a ticket?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2026-11-22",
+      "answerable": true,
+      "relevant_documents": [
+        ["ticketdesk-read-permissions", "1.0"],
+        ["ticketdesk-write-permission", "1.0"]
+      ],
+      "sources": null,
+      "versions": null
+    },
+    {
+      "query_id": "dev-tenant-001",
+      "scenario_id": "reference-tenant-binding",
+      "query": "Can a tool argument switch the caller to another tenant?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2026-11-22",
+      "answerable": true,
+      "relevant_documents": [["ticketdesk-tenant-binding", "1.0"]],
+      "sources": null,
+      "versions": null
+    },
+    {
+      "query_id": "dev-update-001",
+      "scenario_id": "reference-update-contract",
+      "query": "Which four fields are required by ticket_update?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2026-11-22",
+      "answerable": true,
+      "relevant_documents": [["ticketdesk-update-contract", "1.0"]],
+      "sources": null,
+      "versions": null
+    },
+    {
+      "query_id": "dev-retry-001",
+      "scenario_id": "reference-idempotency",
+      "query": "What happens when the same ticket_update request_id and payload are submitted again?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2026-11-22",
+      "answerable": true,
+      "relevant_documents": [["ticketdesk-idempotent-retries", "1.0"]],
+      "sources": null,
+      "versions": null
+    },
+    {
+      "query_id": "dev-retry-002",
+      "scenario_id": "reference-idempotency",
+      "query": "What happens when an existing request_id is reused with a different proposed write?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2026-11-22",
+      "answerable": true,
+      "relevant_documents": [["ticketdesk-idempotency-conflicts", "1.0"]],
+      "sources": null,
+      "versions": null
+    },
+    {
+      "query_id": "dev-readback-001",
+      "scenario_id": "reference-readback",
+      "query": "Which readback fields distinguish the submitted record from the current ticket record?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2026-11-22",
+      "answerable": true,
+      "relevant_documents": [["ticketdesk-readback-audit", "1.0"]],
+      "sources": null,
+      "versions": null
+    },
+    {
+      "query_id": "dev-unanswerable-semantic-001",
+      "scenario_id": "reference-unsupported-topic",
+      "query": "What weather is forecast for Paris tomorrow?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2026-11-22",
+      "answerable": false,
+      "relevant_documents": [],
+      "sources": null,
+      "versions": null
+    },
+    {
+      "query_id": "dev-unanswerable-semantic-002",
+      "scenario_id": "reference-unsupported-topic",
+      "query": "Which currency exchange rate does TicketDesk use for international refunds?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2026-11-22",
+      "answerable": false,
+      "relevant_documents": [],
+      "sources": null,
+      "versions": null
+    },
+    {
+      "query_id": "dev-unanswerable-semantic-003",
+      "scenario_id": "reference-unsupported-topic",
+      "query": "How long does TicketDesk retain archived customer records?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2026-11-22",
+      "answerable": false,
+      "relevant_documents": [],
+      "sources": null,
+      "versions": null
+    },
+    {
+      "query_id": "dev-unanswerable-context-001",
+      "scenario_id": "reference-inapplicable-context",
+      "query": "Which permission allows writing a ticket?",
+      "context": {"product": "another-product", "api_version": "v1"},
+      "as_of": "2026-11-22",
+      "answerable": false,
+      "relevant_documents": [],
+      "sources": null,
+      "versions": null
+    },
+    {
+      "query_id": "dev-unanswerable-date-001",
+      "scenario_id": "reference-expired-corpus",
+      "query": "Which fields does ticket_readback return?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2027-01-01",
+      "answerable": false,
+      "relevant_documents": [],
+      "sources": null,
+      "versions": null
+    },
+    {
+      "query_id": "dev-unanswerable-version-001",
+      "scenario_id": "reference-inapplicable-version",
+      "query": "Which requirements apply to pagination in reference version 9.0?",
+      "context": {"product": "ticketdesk", "api_version": "v1"},
+      "as_of": "2026-11-22",
+      "answerable": false,
+      "relevant_documents": [],
+      "sources": null,
+      "versions": ["9.0"]
+    }
+  ]
+}

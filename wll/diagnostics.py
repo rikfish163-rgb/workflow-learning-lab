@@ -7,6 +7,29 @@ from .protocol import fingerprint
 
 
 def error_kind(action, observation):
+    try:
+        envelope = json.loads(action)
+    except (ValueError, TypeError):
+        envelope = None
+    try:
+        response = json.loads(observation)
+    except (ValueError, TypeError):
+        response = None
+    detail = response.get("error") if type(response) is dict else None
+    invalid_json_action = (
+        type(detail) is dict and detail.get("code") == "invalid_arguments"
+        and detail.get("message") == "Invalid JSON action."
+    )
+    tool_action = type(envelope) is dict and set(envelope) == {"name", "arguments"}
+    if (type(response) is dict and response.get("ok") is False
+            and (tool_action or invalid_json_action)):
+        status = response.get("status_code")
+        if status in (401, 403):
+            return "authentication_error" if status == 401 else "authorization_error"
+        if type(detail) is dict and type(detail.get("code")) is str:
+            return detail["code"]
+        return "invalid_arguments" if response.get("error_type") == "ToolDispatchError" else (
+            "other_execution_error")
     if not observation.startswith("Execution failed"):
         return None
     try:
@@ -41,6 +64,12 @@ def error_kind(action, observation):
 
 def action_key(action):
     try:
+        payload = json.loads(action)
+    except (ValueError, TypeError):
+        payload = None
+    if type(payload) is dict and set(payload) == {"name", "arguments"}:
+        return fingerprint(payload)
+    try:
         return ast.dump(ast.parse(action), include_attributes=False)
     except SyntaxError:
         return action.strip()
@@ -48,6 +77,15 @@ def action_key(action):
 
 def explicit_failure(action):
     """Only a standalone, literal status='fail' declaration is unambiguous here."""
+    try:
+        payload = json.loads(action)
+    except (ValueError, TypeError):
+        payload = None
+    if (type(payload) is dict and set(payload) == {"name", "arguments"}
+            and type(payload["name"]) is str
+            and payload["name"] in {"supervisor__complete_task", "finish"}
+            and type(payload["arguments"]) is dict):
+        return payload["arguments"].get("status") == "fail"
     try:
         body = ast.parse(action).body
     except SyntaxError:
@@ -105,7 +143,7 @@ def diagnose(episodes):
                 failed_actions.add(action)
         episode_errors.update(kinds)
     return {
-        "error_taxonomy_version": "observable_errors_v2_auth",
+        "error_taxonomy_version": "observable_errors_v3_json",
         "episodes": len(seen), "scenarios": len(scenarios), "successes": successes,
         "terminations": dict(terminations), "error_steps": dict(errors),
         "episodes_with_error": dict(episode_errors),

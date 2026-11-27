@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "protocol_id": "career-sft-candidates-20261125-001",
+  "scope": "equal_budget_training_signal_and_reload_comparison",
+  "model_repo": "Qwen/Qwen3.5-9B",
+  "model_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+  "dataset_sha256": "9740cb126380677a0286875a0eecde09b8151cb9691ac4ceb1a06cbf37c038bc",
+  "data_manifest_sha256": "d7cb32ad730ef52c021b5fa1bddd04b5f754af2bfddaafc3460234d17e1fc282",
+  "training_split_only": true,
+  "candidate_order": ["default", "low-lr", "rank8"],
+  "common": {
+    "updates": 50,
+    "max_length": 4096,
+    "checkpoint_every": 10,
+    "max_runtime_seconds": 3600,
+    "seed": 17,
+    "gradient_accumulation": 8,
+    "allocator_limit_mib": 20480
+  },
+  "candidates": [
+    {"name": "default", "learning_rate": 0.0001, "rank": 16, "alpha": 32},
+    {"name": "low-lr", "learning_rate": 0.00005, "rank": 16, "alpha": 32},
+    {"name": "rank8", "learning_rate": 0.0001, "rank": 8, "alpha": 16}
+  ],
+  "acceptance": {
+    "data_audit_passed_before_prepare": true,
+    "plan_and_checkpoint_identity_match": true,
+    "finite_training_loss": true,
+    "fresh_nf4_reload_match": true,
+    "complete_failure_and_cost_accounting": true
+  },
+  "candidate_selection": "no_winner_from_training_calibration_alone",
+  "heldout_workflow_improvement_claim": false
+}
