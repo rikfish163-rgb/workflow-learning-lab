@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 
+from scripts.export_career_sft import _validate_ticket_cost
 from wll import ticket_workflow
 from wll.benchmark import build_plan, report_benchmark, run_benchmark
 from wll.prompts import initial_messages
@@ -662,6 +663,110 @@ def test_wall_budget_closes_execution_without_disguising_it_as_a_completion(worl
     assert call(world, "ticket_get", ticket_id="T-101")["error"]["code"] == "time_budget_exceeded"
     assert world.cost_summary["dispatch_requests"] == 0
     assert world.evaluate() is False and not world.cost_summary["outcome_unknown"]
+
+
+@pytest.mark.parametrize("configuration,reason,expected_calls", [
+    ({"max_actions": 1}, "action_budget_exceeded", 2),
+    ({"max_requests": 1}, "request_budget_exceeded", 2),
+    ({"wall_seconds": 0.8}, "time_budget_exceeded", 1),
+])
+def test_rollout_stops_after_ticket_execution_budget_exhaustion(
+    worlds, configuration, reason, expected_calls,
+):
+    world = worlds(**configuration)
+
+    class Counting(TicketDemoModel):
+        calls = 0
+        calls_after_closure = 0
+
+        def generate(self, messages, seed):
+            self.calls += 1
+            self.calls_after_closure += world.closed
+            if reason == "time_budget_exceeded" and self.calls == 1:
+                time.sleep(max(0, world._deadline - time.monotonic()) + 0.05)
+            return {
+                "text": json.dumps({"name": "ticket_get", "arguments": {"ticket_id": "T-101"}}),
+                "prompt_tokens": 10, "completion_tokens": 1, "backend": self.backend,
+            }
+
+    model = Counting()
+    episode = run_episode(
+        world.task, lambda: world, model, max_steps=5, seed=17, prompt_version="ticket-json-v1",
+    )
+    assert model.calls == len(episode.steps) == expected_calls
+    assert model.calls_after_closure == 0
+    assert episode.success is False and episode.termination == reason
+    assert world.termination_reason == reason
+    assert world.closed and world.cost_summary["cleanup_verified"]
+    assert world.cost_summary["outcome_unknown"] is False
+    assert world.cost_summary["transport_errors"] == 0
+
+
+@pytest.mark.parametrize("model_return,expected_exit", [
+    (0.5 + 0.1 + 1.0, -signal.SIGALRM), (0.5 + 0.05, 0),
+])
+def test_wall_expiring_during_a_model_call_stays_a_known_time_budget_failure(
+    worlds, model_return, expected_exit,
+):
+    world = worlds(wall_seconds=0.5, cleanup_seconds=0.1)
+
+    class Spanning(TicketDemoModel):
+        def generate(self, messages, seed):
+            # One slow generation crosses the wall. Nothing is dispatched, so the
+            # worker only ends by its own alarm, after wall + cleanup seconds.
+            time.sleep(model_return)
+            return {
+                "text": json.dumps({"name": "ticket_get", "arguments": {"ticket_id": "T-101"}}),
+                "prompt_tokens": 10, "completion_tokens": 1, "backend": self.backend,
+            }
+
+    episode = run_episode(
+        world.task, lambda: world, Spanning(), max_steps=3, seed=17, prompt_version="ticket-json-v1",
+    )
+    assert episode.success is False and episode.termination == "time_budget_exceeded"
+    cost = world.cost_summary
+    assert cost["dispatch_requests"] == cost["transport_errors"] == 0
+    assert cost["outcome_unknown"] is False and cost["worker_cost_complete"] is True
+    assert world.closed and cost["cleanup_verified"]
+    assert cost["worker_exit_code"] == expected_exit
+    _validate_ticket_cost(cost, world.environment_id, complete=True)
+
+
+def test_benchmark_stops_ticket_generation_but_keeps_known_failure_and_cleanup(tmp_path):
+    task = calibration_tasks()[0]
+    worlds = []
+
+    class Reads(TicketDemoModel):
+        calls = 0
+
+        def generate(self, messages, seed):
+            self.calls += 1
+            return {
+                "text": json.dumps({"name": "ticket_get", "arguments": {"ticket_id": "T-101"}}),
+                "prompt_tokens": 10, "completion_tokens": 1, "backend": self.backend,
+            }
+
+    def fresh(task):
+        world = TicketEnvironment(task, work_dir=tmp_path, max_requests=1)
+        worlds.append(world)
+        return world
+
+    model = Reads()
+    plan = build_plan(
+        [task.task_id], model_id=model.model_id,
+        environment_id=calibration_registration(max_requests=1)["environment_id"],
+        expected_backend=model.backend, max_steps=5, max_tokens=model.max_tokens,
+        temperature=model.temperature, request_timeout=model.timeout,
+        prompt_version="ticket-json-v1", evidence_scope="synthetic_cpu",
+    )
+    output = tmp_path / "budget-run"
+    report = run_benchmark(plan, fingerprint(plan), [task], model, fresh, output=output)
+    assert report == report_benchmark(output)
+    assert model.calls == report["cost"]["generation_calls"] == 2
+    assert report["scheduled"] == report["completed"] == report["known_failures"] == 1
+    assert report["successes"] == report["unknown_outcomes"] == report["infrastructure_errors"] == 0
+    assert report["diagnostics"]["terminations"] == {"request_budget_exceeded": 1}
+    assert all(world.closed and world.cost_summary["cleanup_verified"] for world in worlds)
 
 
 def test_temporary_fixture_retry_is_idempotent_and_readback_survives_the_fault(worlds):

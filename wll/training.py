@@ -49,6 +49,64 @@ def encode_target(tokenizer, messages, max_length, *, enable_thinking=None):
             "labels": [-100] * len(prefix) + tokens[len(prefix):]}
 
 
+def _actor_history(episode):
+    """Yield ``(index, step, raw history, recorded omissions)`` before each step.
+
+    A context-aware actor saw its unedited responses and request-local
+    omissions, so both stay exactly as the rollout recorded them.
+    """
+    context_policy = episode.metadata.get("context_policy")
+    omitted_reads = {}
+    if context_policy is not None:
+        from .prompt_context import CONTEXT_POLICY
+
+        if context_policy != CONTEXT_POLICY:
+            raise ValueError("unknown actor context policy")
+        omitted_reads = episode.metadata.get("omitted_read_observations", {})
+    history = initial_messages(episode.task, episode.metadata.get("prompt_version", "appworld-v1"))
+    for index, step in enumerate(episode.steps):
+        yield index, step, history, tuple(omitted_reads.get(str(index), ()))
+        response = step.action
+        if context_policy is not None:
+            response = step.raw_response or step.action
+        history = history + [{"role": "assistant", "content": response},
+                             {"role": "user", "content": step.observation}]
+
+
+def verify_captured_requests(episode, receipts, *, context_tokens, max_tokens):
+    """Require each rebuilt request of a context-aware episode to equal its receipt.
+
+    ``receipts`` maps a step index to the journal's returned generation for that
+    step. Passing this check is what lets an exported row be trusted to carry
+    the request the actor actually answered.
+    """
+    from .prompt_context import CONTEXT_POLICY, compact_observations
+
+    if episode.metadata.get("context_policy") != CONTEXT_POLICY:
+        raise ValueError("exact request admission requires the actor context policy")
+    recorded = episode.metadata.get("omitted_read_observations", {})
+    if type(recorded) is not dict or set(recorded) - {str(index) for index in range(len(episode.steps))}:
+        raise ValueError("recorded omissions name steps outside the episode")
+    for index, _step, history, omissions in _actor_history(episode):
+        event = receipts.get(index)
+        context = event.get("context_preparation") if type(event) is dict else None
+        prepared, _ = compact_observations(history, omitted_reads=omissions)
+        if (type(event) is not dict or event.get("generation_index") != index
+                or event.get("event") != "generation_returned"
+                or event.get("usage_valid") is not True
+                or event.get("backend_matches") is not True
+                or type(context) is not dict or context.get("policy") != CONTEXT_POLICY
+                or context.get("context_tokens") != context_tokens
+                or context.get("reserved_generation_tokens") != max_tokens
+                or any(type(context.get(name)) is not int or context[name] < 1
+                       for name in ("raw_prompt_tokens", "prepared_prompt_tokens"))
+                or context["prepared_prompt_tokens"] != event.get("prompt_tokens")
+                or context["prepared_prompt_tokens"] + max_tokens > context_tokens
+                or context.get("omitted_read_observations", []) != list(omissions)
+                or fingerprint(prepared) != context.get("messages_sha256")):
+            raise ValueError(f"captured request evidence differs at step {index}")
+
+
 def export_first_attempt_examples(episodes):
     rows = []
     for e in episodes:
@@ -58,8 +116,8 @@ def export_first_attempt_examples(episodes):
             raise ValueError("recovery suffix is not first-attempt supervision; re-solve from reset")
         if not e.success:
             continue
-        history = initial_messages(e.task, e.metadata.get("prompt_version", "appworld-v1"))
-        for i, step in enumerate(e.steps):
+        context_policy = e.metadata.get("context_policy")
+        for i, step, history, omissions in _actor_history(e):
             target = {"role": "assistant", "content": step.action}
             # A successful final state does not make an earlier rejected action
             # a positive imitation target. Keep the error in the next history,
@@ -76,13 +134,17 @@ def export_first_attempt_examples(episodes):
                 observed_error = observed_error or (
                     type(reply) is dict and reply.get("ok") is False)
             if step.action.strip() and not observed_error:
+                actor_history = history
+                if context_policy is not None:
+                    from .prompt_context import compact_observations
+
+                    actor_history, _ = compact_observations(history, omitted_reads=omissions)
                 rows.append({
-                    "messages": history + [target], "target_role": "assistant",
+                    "messages": actor_history + [target], "target_role": "assistant",
                     "task_id": e.task.task_id, "scenario_id": e.task.scenario_id,
                     "split": "train", "source_model": e.model_id,
                     "source_experience_id": e.experience_id,
                     "source_episode_hash": fingerprint(e.to_dict()), "step_index": i,
                     "target_selection": "exclude_observed_errors_v2",
                 })
-            history = history + [target, {"role": "user", "content": step.observation}]
     return rows

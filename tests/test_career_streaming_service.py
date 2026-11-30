@@ -480,6 +480,26 @@ def test_invalid_openai_extensions_rejected_before_model_generation(runtime, cha
     assert model.options is None and not engine.lock.locked()
 
 
+@pytest.mark.parametrize("changes", [
+    {}, {"max_tokens": 1024, "temperature": 0, "seed": 2**31 - 1},
+    {"model": "other"}, {"messages": []}, {"messages": [{"role": "tool", "content": "x"}]},
+    {"temperature": True}, {"temperature": 2.1}, {"max_tokens": 1025}, {"seed": -1},
+    {"unknown": True},
+])
+def test_streaming_preserves_frozen_json_request_contract(changes):
+    body = {"model": "fixture", "messages": [{"role": "user", "content": "x"}], **changes}
+    try:
+        expected = service.validate_json_request(body, "fixture")
+    except service.RequestError as legacy:
+        with pytest.raises(service.RequestError) as actual:
+            service.validate_request(body, "fixture")
+        assert (actual.value.status, str(actual.value)) == (legacy.status, str(legacy))
+    else:
+        assert service.validate_request(body, "fixture") == {
+            **expected, "stream": False, "include_usage": False,
+        }
+
+
 def test_request_options_require_stream_and_usage_can_be_omitted(runtime):
     engine, _ = runtime()
     with pytest.raises(service.RequestError, match="invalid_stream_options"):

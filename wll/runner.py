@@ -2,24 +2,15 @@
 from __future__ import annotations
 
 import copy
-import re
 import time
 
 from .model import ContextBudgetExceeded
-from .prompts import DEFAULT_VERSION, initial_messages
+from .prompts import DEFAULT_VERSION, extract_code, initial_messages
 from .protocol import Episode, Step
 
 
 class ReplayMismatch(RuntimeError):
     pass
-
-
-def extract_code(text: str) -> str:
-    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
-    blocks = re.findall(r"```(?:python)?\s*\n(.*?)\n```", text, flags=re.S)
-    # One unambiguous code block is common for instruct models. Preserve raw text
-    # in the trace; multiple blocks remain a visible syntax/format failure.
-    return blocks[0].strip() if len(blocks) == 1 else text
 
 
 def run_episode(task, world_factory, model, *, max_steps: int, seed: int,
@@ -33,6 +24,7 @@ def run_episode(task, world_factory, model, *, max_steps: int, seed: int,
     world = world_factory()
     started = time.monotonic()
     steps = []
+    omitted_reads = {}
     backend_seen, backend = False, None
     try:
         for old in prefix:
@@ -56,7 +48,12 @@ def run_episode(task, world_factory, model, *, max_steps: int, seed: int,
         done = world.completed()
         termination = "step_budget"
         for step_id in range(len(prefix), max_steps):
+            done = world.completed()
             if done:
+                break
+            stop_reason = getattr(world, "termination_reason", None)
+            if stop_reason is not None:
+                termination = stop_reason
                 break
             before = time.monotonic()
             try:
@@ -64,6 +61,9 @@ def run_episode(task, world_factory, model, *, max_steps: int, seed: int,
             except ContextBudgetExceeded:
                 termination = "context_budget"
                 break
+            omitted = response.get("context_preparation", {}).get("omitted_read_observations")
+            if omitted:
+                omitted_reads[str(step_id)] = omitted
             response_backend = response.get("backend")
             backend_changed = backend_seen and response_backend != backend
             if not backend_seen:
@@ -85,6 +85,10 @@ def run_episode(task, world_factory, model, *, max_steps: int, seed: int,
             messages.extend([{"role": "assistant", "content": response["text"]},
                              {"role": "user", "content": observation}])
             done = world.completed()
+            stop_reason = getattr(world, "termination_reason", None)
+            if not done and stop_reason is not None:
+                termination = stop_reason
+                break
         # Boolean ground truth stays outside messages. No assertions are exposed.
         success = world.evaluate()
         return Episode(task, model.model_id, seed, steps, success,
@@ -93,6 +97,9 @@ def run_episode(task, world_factory, model, *, max_steps: int, seed: int,
                        {"max_steps": max_steps, "prompt_version": prompt_version,
                         "max_tokens": getattr(model, "max_tokens", None),
                         "temperature": getattr(model, "temperature", None),
+                        **({"context_policy": model.context_policy}
+                           if getattr(model, "context_policy", None) is not None else {}),
+                        **({"omitted_read_observations": omitted_reads} if omitted_reads else {}),
                         **({"backend": backend} if backend is not None else {})})
     finally:
         world.close()

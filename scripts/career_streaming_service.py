@@ -21,7 +21,8 @@ from scripts.serve_qwen38 import (
     request_generation_options,
     validate_context,
 )
-from scripts.serve_qwen38 import validate_request as validate_json_request
+from scripts.serve_qwen38 import validate_request as validate_json_request  # noqa: F401 (public alias)
+from wll import inference_request
 from wll.protocol import fingerprint
 
 STREAM_RECIPE = {
@@ -48,23 +49,11 @@ def inference_queue_recipe(capacity):
 
 
 def validate_request(body, model_id):
-    if not isinstance(body, dict):
-        raise RequestError("unsupported_request_fields")
-    if type(body.get("stream", False)) is not bool:
-        raise RequestError("invalid_stream")
-    if type(body.get("n", 1)) is not int or body.get("n", 1) != 1:
-        raise RequestError("single_sequence_required")
-    options = body.get("stream_options", {})
-    if (not isinstance(options, dict) or not set(options) <= {"include_usage"}
-            or type(options.get("include_usage", False)) is not bool
-            or ("stream_options" in body and not body.get("stream", False))):
-        raise RequestError("invalid_stream_options")
-    request = validate_json_request({
-        key: value for key, value in body.items()
-        if key not in {"stream", "stream_options", "n"}
-    }, model_id)
-    return {**request, "stream": body.get("stream", False),
-            "include_usage": options.get("include_usage", False)}
+    try:
+        return inference_request.validate_request(body, model_id)
+    except inference_request.RequestError as exc:
+        # Existing engine and handler callers catch the source-pinned service's error type.
+        raise RequestError(str(exc), exc.status) from None
 
 
 def tokenizer_receipt(messages, *, tokenizer, model_id, provenance):

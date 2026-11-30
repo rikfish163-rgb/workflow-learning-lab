@@ -16,8 +16,7 @@ from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
-from scripts.career_streaming_service import RequestError, validate_request
-from scripts.serve_qwen38 import MAX_CONTEXT, MAX_OUTPUT
+from .inference_request import MAX_CONTEXT, MAX_OUTPUT, RequestError, validate_request
 
 MAX_REQUEST_BYTES = 2_000_000
 MAX_JSON_BYTES = 4_000_000
@@ -83,6 +82,7 @@ class _Exchange:
     kind: str = "chat"
     streaming: bool = False
     json_constrained: bool = False
+    requested_max_tokens: int | None = None
     admitted: bool = False
     upstream_attempted: bool = False
     response_received: bool = False
@@ -104,6 +104,14 @@ class _Exchange:
     cancelled: threading.Event = field(default_factory=threading.Event)
     connection: http.client.HTTPConnection | None = None
     transport: socket.socket | None = None
+
+    def context_budget_exceeded(self, max_context: int) -> bool | None:
+        if self.error_code == "context_budget_exceeded":
+            return True
+        prompt_tokens = self.usage["prompt_tokens"]
+        if prompt_tokens is None or self.requested_max_tokens is None:
+            return None
+        return prompt_tokens + self.requested_max_tokens > max_context
 
 
 class VLLMGateway:
@@ -177,6 +185,7 @@ class VLLMGateway:
             if len(self._active) >= self.max_concurrency:
                 raise RequestError("busy", 429)
             exchange.streaming = request["stream"]
+            exchange.requested_max_tokens = request["max_new"]
             exchange.admitted = True
             self._active.add(exchange.request_id)
             self._peak_active = max(self._peak_active, len(self._active))
@@ -245,6 +254,9 @@ class VLLMGateway:
                 "request_id": row.request_id, "closed_sequence": row.closed_sequence,
                 "kind": row.kind, "stream": row.streaming, "admitted": row.admitted,
                 "json_constrained": row.json_constrained,
+                "requested_max_tokens": row.requested_max_tokens,
+                "max_context": self.max_context,
+                "context_budget_exceeded": row.context_budget_exceeded(self.max_context),
                 "upstream_attempted": row.upstream_attempted,
                 "response_received": row.response_received,
                 "terminal_received": row.terminal_received,
@@ -290,6 +302,12 @@ class VLLMGateway:
                     row.usage["completion_tokens"] or 0 for row in attempted
                 ),
                 "known_total_tokens": sum(row.usage["total_tokens"] or 0 for row in attempted),
+                "context_budget_exceeded_requests": sum(
+                    row.context_budget_exceeded(self.max_context) is True for row in attempted
+                ),
+                "unknown_context_budget_requests": sum(
+                    row.context_budget_exceeded(self.max_context) is None for row in attempted
+                ),
                 "unknown_usage_requests": sum(not row.usage_complete for row in attempted),
                 "failed_known_completion_tokens": sum(
                     row.usage["completion_tokens"] or 0
@@ -523,6 +541,7 @@ def make_handler(gateway: VLLMGateway):
             body = {"error": {"code": code, "type": "gateway_error", "message": code}}
             if any(value is not None for value in exchange.usage.values()):
                 body["usage"] = dict(exchange.usage)
+                body["usage_complete"] = exchange.usage_complete
             try:
                 if streaming_started:
                     raw = json.dumps(body, ensure_ascii=False).encode()

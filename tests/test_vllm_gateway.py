@@ -19,8 +19,11 @@ from urllib.parse import urlsplit
 import pytest
 
 from scripts import benchmark_inference_service as bench
+from scripts import run_business_adapter_evaluation as evaluation
+from wll import benchmark, study_analysis
 from wll.model import ContextBudgetExceeded, LocalModel
-from wll.protocol import fingerprint
+from wll.prompt_context import CONTEXT_POLICY
+from wll.protocol import Task, fingerprint
 from wll.vllm_gateway import VLLMGateway, create_server, make_handler
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -535,6 +538,69 @@ def test_declared_output_limit_is_enforced_at_request_admission():
             assert not upstream.requests and not closed_rows(service)[0]["admitted"]
 
 
+@pytest.mark.parametrize("streaming", [False, True])
+@pytest.mark.parametrize("prompt,max_tokens,completion,exceeded", [
+    (15360, 1024, 7, False),
+    (15361, 1024, 7, True),
+    (16000, 1024, 384, True),
+    (15361, 512, 7, False),
+])
+def test_returned_context_budget_preserves_successful_cost(
+    streaming, prompt, max_tokens, completion, exceeded,
+):
+    usage = token_counts(prompt, completion)
+    backend = {
+        **BACKEND, "recipe": {**BACKEND["recipe"], "max_model_len": 16384},
+    }
+
+    def respond(handler, _body):
+        if streaming:
+            handler.begin()
+            handler.send(event(stream_chunk(PRIVATE_RESPONSE)))
+            handler.send(event(stream_chunk(finish="length", usage=usage)))
+            handler.send(event({"model": MODEL_ID, "choices": [], "usage": usage}))
+            handler.send(event("[DONE]"))
+            handler.end_stream()
+        else:
+            handler.json_response(json_completion(usage=usage))
+
+    with upstream_server(respond) as upstream:
+        with running_gateway(upstream, backend=backend, max_context=16384) as service:
+            status, raw, _headers = http_request(
+                service.endpoint, body=request_body(
+                    max_tokens=max_tokens, stream=streaming,
+                    **({"stream_options": {"include_usage": True}} if streaming else {}),
+                ),
+            )
+            assert status == 200
+            if streaming:
+                assert raw.endswith(event("[DONE]")) and b"event: error" not in raw
+                assert event({"model": MODEL_ID, "choices": [], "usage": usage}) in raw
+            else:
+                result = json.loads(raw)
+                assert result["usage"] == usage
+                assert result["backend"] == {
+                    **backend, "gateway_capabilities": EXPECTED_BACKEND["gateway_capabilities"],
+                }
+            assert upstream.requests[0]["body"]["max_tokens"] == max_tokens
+            row = closed_rows(service)[0]
+            assert row["status"] == "completed" and row["terminal_received"]
+            assert row["usage"] == usage and row["usage_complete"]
+            assert row["requested_max_tokens"] == max_tokens
+            assert row["max_context"] == 16384
+            assert row["context_budget_exceeded"] is exceeded
+            counts = service.gateway.accounting()
+            assert counts["upstream_attempts"] == counts["completed_requests"] == 1
+            assert counts["known_prompt_tokens"] == prompt
+            assert counts["known_completion_tokens"] == completion
+            assert counts["known_total_tokens"] == prompt + completion
+            assert counts["context_budget_exceeded_requests"] == int(exceeded)
+            assert counts["unknown_context_budget_requests"] == 0
+            assert counts["accounting_complete"] and counts["token_cost_complete"]
+            assert PRIVATE_PROMPT not in json.dumps([row, counts])
+            assert PRIVATE_RESPONSE not in json.dumps([row, counts])
+
+
 def test_closed_gateway_rejects_generation_without_dispatch():
     with upstream_server(normal_stream) as upstream, running_gateway(upstream) as service:
         service.gateway.close()
@@ -751,6 +817,10 @@ def test_missing_stream_usage_is_explicit_unknown_cost(partial):
         assert counts["unknown_usage_requests"] == 1 and not counts["token_cost_complete"]
         assert counts["known_prompt_tokens"] == (12 if partial else 0)
         assert counts["known_completion_tokens"] == 0
+        assert row["requested_max_tokens"] == 32 and row["max_context"] == 4096
+        assert row["context_budget_exceeded"] is (False if partial else None)
+        assert counts["context_budget_exceeded_requests"] == 0
+        assert counts["unknown_context_budget_requests"] == (0 if partial else 1)
 
 
 @pytest.mark.parametrize("change,code", [
@@ -808,21 +878,28 @@ def test_json_preserves_missing_total_as_unknown_and_excludes_structured_request
         assert PRIVATE_RESPONSE not in json.dumps(row)
 
 
-def test_upstream_http_failure_preserves_usage_and_sanitizes_error():
+@pytest.mark.parametrize("prompt", [12, 4065])
+def test_upstream_http_failure_preserves_usage_and_sanitizes_error(prompt):
+    usage = token_counts(prompt=prompt)
+
     def respond(handler, _body):
         handler.json_response({
-            "error": {"message": PRIVATE_PROMPT}, "usage": token_counts(),
+            "error": {"message": PRIVATE_PROMPT}, "usage": usage,
         }, status=503)
 
     with upstream_server(respond) as upstream, running_gateway(upstream) as service:
         status, raw, _headers = http_request(service.endpoint, body=request_body())
         body = json.loads(raw)
         assert status == 503 and body["error"]["code"] == "upstream_http_error"
-        assert body["usage"] == token_counts() and PRIVATE_PROMPT.encode() not in raw
+        assert body["usage"] == usage and PRIVATE_PROMPT.encode() not in raw
         row = closed_rows(service)[0]
         assert row["usage_complete"] and row["response_received"] and not row["terminal_received"]
         counts = service.gateway.accounting()
         assert counts["failed_known_completion_tokens"] == 7 and counts["token_cost_complete"]
+        assert row["requested_max_tokens"] == 32 and row["max_context"] == 4096
+        assert row["context_budget_exceeded"] is (prompt == 4065)
+        assert counts["context_budget_exceeded_requests"] == int(prompt == 4065)
+        assert counts["unknown_context_budget_requests"] == 0
 
 
 def test_json_response_to_stream_request_is_a_protocol_failure():
@@ -864,7 +941,142 @@ def test_local_model_receives_context_budget_exceeded_from_vllm_error():
             model.generate(request_body()["messages"], 17)
         row = closed_rows(service)[0]
         assert row["error_code"] == "context_budget_exceeded"
-        assert service.gateway.accounting()["unknown_usage_requests"] == 1
+        assert row["context_budget_exceeded"] is True
+        assert row["usage"]["prompt_tokens"] is None
+        counts = service.gateway.accounting()
+        assert counts["context_budget_exceeded_requests"] == 1
+        assert counts["unknown_context_budget_requests"] == 0
+        assert counts["unknown_usage_requests"] == 1
+        assert counts["token_cost_complete"] is False
+
+
+def _failed_client_benchmark(tmp_path, service, *, context_tokens=4096):
+    class NoActionWorld:
+        def execute(self, action):
+            raise AssertionError("Failed or rejected generations must not execute actions")
+
+        def completed(self):
+            return False
+
+        def evaluate(self):
+            return False
+
+        def close(self):
+            pass
+
+        @property
+        def cost_summary(self):
+            return {"business_audit": {
+                "business_success": False, "false_completion": False,
+                "incorrect_writes": 0, "omitted_writes": 0, "required_writes": 0,
+                "required_receipts": 0, "verified_readbacks": 0,
+            }}
+
+    model = LocalModel(
+        service.endpoint, MODEL_ID, max_tokens=32, temperature=0,
+        context_tokens=context_tokens, context_policy=CONTEXT_POLICY, token_counter=lambda messages: 40,
+    )
+    task = Task("accounting_1", "accounting", "dev", "Read synthetic public facts.")
+    plan = benchmark.build_plan(
+        [task.task_id], model_id=MODEL_ID, environment_id="synthetic-accounting",
+        expected_backend=service.gateway.backend, split="dev", seeds=[43], max_steps=1,
+        max_tokens=32, temperature=0, request_timeout=model.timeout, prompt_version="ticket-json-v2",
+        evidence_scope="synthetic_cpu", purpose="first_attempt_comparison", context_management={
+            "policy": CONTEXT_POLICY, "context_tokens": context_tokens, "reserved_generation_tokens": 32,
+        },
+    )
+    directory = tmp_path / "failed-benchmark"
+    report = benchmark.run_benchmark(
+        plan, fingerprint(plan), [task], model, lambda task: NoActionWorld(), output=directory,
+    )
+    events = [json.loads(line) for line in (directory / "events.jsonl").read_text().splitlines()]
+    common = {"task_ids": [task.task_id], "seeds": [43], "budget": {
+        "context_tokens": context_tokens, "generation": plan["budget"],
+    }}
+    attempts = evaluation._attempts(common, events)
+    prepared = evaluation._summarize_context_preparation({"original": attempts})["original"]
+    return report, events, prepared
+
+
+@pytest.mark.parametrize("usage", [
+    None, token_counts(prompt=40), {"prompt_tokens": 40},
+    {"prompt_tokens": True, "completion_tokens": 7, "total_tokens": 47},
+    {"prompt_tokens": 40, "completion_tokens": -1, "total_tokens": 47},
+    {"prompt_tokens": 40, "completion_tokens": 7, "total_tokens": 99},
+])
+def test_failed_client_request_preserves_preparation_and_known_usage_once(tmp_path, usage):
+    def respond(handler, _body):
+        handler.json_response({"error": {"message": PRIVATE_PROMPT}, "usage": usage}, status=503)
+
+    with upstream_server(respond) as upstream, running_gateway(upstream) as service:
+        report, events, prepared = _failed_client_benchmark(tmp_path, service)
+        gateway_cost = service.gateway.accounting()
+        row = closed_rows(service)[0]
+    failure = next(event for event in events if event["event"] == "generation_failed")
+    assert failure["error_type"] == "HTTPError" and failure["request_dispatched"] is True
+    assert failure["context_preparation"]["prepared_prompt_tokens"] == 40
+    if usage is None:
+        assert failure["usage"] is None
+    else:
+        assert failure["usage"] == row["usage"]
+    assert report["unknown_outcomes"] == report["infrastructure_errors"] == 1
+    assert report["cost"]["generation_returns"] == report["cost"]["generated_steps"] == 0
+    assert report["cost"]["generation_failures"] == 1
+    assert report["cost"]["known_prompt_tokens"] == gateway_cost["known_prompt_tokens"]
+    assert report["cost"]["known_completion_tokens"] == gateway_cost["known_completion_tokens"]
+    assert report["cost"]["token_cost_complete"] is gateway_cost["token_cost_complete"]
+    assert prepared["prepared_requests"] == prepared["failed_prepared_requests"] == 1
+    assert prepared["raw_prompt_tokens"] == prepared["prepared_prompt_tokens"] == 40
+    assert prepared["requests_without_preparation"] == 0 and prepared["preparation_accounting_complete"]
+    cost = study_analysis._cost(report["cost"], events, benchmark.JOURNAL_VERSION, report)
+    assert cost["coverage"]["token_usage_records"] == int(gateway_cost["token_cost_complete"])
+    assert cost["coverage"]["generation_calls_with_unknown_usage"] == int(not gateway_cost["token_cost_complete"])
+    assert PRIVATE_PROMPT not in json.dumps(report) and PRIVATE_PROMPT not in json.dumps(failure)
+
+
+@pytest.mark.parametrize("local", [False, True])
+def test_context_rejection_distinguishes_local_zero_cost_and_upstream_unknown(tmp_path, local):
+    def respond(handler, _body):
+        handler.json_response({"error": {"message": "maximum context length exceeded"}}, status=400)
+
+    with upstream_server(respond) as upstream, running_gateway(upstream) as service:
+        report, events, prepared = _failed_client_benchmark(
+            tmp_path, service, context_tokens=70 if local else 4096,
+        )
+        gateway_cost = service.gateway.accounting()
+    rejection = next(event for event in events if event["event"] == "generation_rejected")
+    assert rejection["request_dispatched"] is (not local)
+    assert gateway_cost["upstream_attempts"] == int(not local)
+    assert report["known_failures"] == report["completed"] == 1
+    assert report["cost"]["generation_rejections"] == 1 and report["unknown_outcomes"] == 0
+    assert report["cost"]["known_prompt_tokens"] == report["cost"]["known_completion_tokens"] == 0
+    assert report["cost"]["token_cost_complete"] is local
+    assert prepared["requests_rejected_before_transport"] == int(local)
+    assert prepared["requests_rejected_by_gateway"] == int(not local)
+    assert prepared["prepared_requests"] == 1 and prepared["preparation_accounting_complete"]
+    cost = study_analysis._cost(report["cost"], events, benchmark.JOURNAL_VERSION, report)
+    assert cost["coverage"]["generation_calls_with_unknown_usage"] == int(not local)
+
+
+def test_upstream_context_rejection_retains_known_usage_without_changing_score(tmp_path):
+    def respond(handler, _body):
+        handler.json_response({"error": {"message": "maximum context length exceeded"},
+                               "usage": token_counts(prompt=40)}, status=400)
+
+    with upstream_server(respond) as upstream, running_gateway(upstream) as service:
+        report, events, prepared = _failed_client_benchmark(tmp_path, service)
+        gateway_cost = service.gateway.accounting()
+    rejection = next(event for event in events if event["event"] == "generation_rejected")
+    assert rejection["request_dispatched"] is True and rejection["usage_complete"] is True
+    assert rejection["usage"] == token_counts(prompt=40)
+    assert report["known_failures"] == report["completed"] == 1 and report["unknown_outcomes"] == 0
+    assert report["cost"]["known_prompt_tokens"] == gateway_cost["known_prompt_tokens"] == 40
+    assert report["cost"]["known_completion_tokens"] == gateway_cost["known_completion_tokens"] == 7
+    assert report["cost"]["token_cost_complete"] and gateway_cost["token_cost_complete"]
+    assert report["cost"]["generated_steps"] == report["cost"]["generation_returns"] == 0
+    assert prepared["requests_rejected_by_gateway"] == 1
+    assert prepared["requests_rejected_before_transport"] == 0
+    assert prepared["prepared_requests"] == 1 and prepared["preparation_accounting_complete"]
 
 
 def test_four_requests_reach_upstream_concurrently_and_fifth_is_bounded():

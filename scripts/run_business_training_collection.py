@@ -8,11 +8,17 @@ starts an inference service, or fabricates GPU cost.
 
 Run with ``python3 -I scripts/run_business_training_collection.py`` from the
 repository root. ``--freeze-only`` is CPU-only and stops after the plan freeze.
+
+``--context-policy``, ``--context-policy-sha256`` and ``--tokenizer`` opt in to
+observation-reference prompt preparation. The policy, local tokenizer asset
+hashes and the collector source identity join the frozen plan. Without them the
+plan and requests stay byte-identical to the legacy raw-history collection.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import urllib.error
@@ -29,6 +35,7 @@ from scripts.prepare_business_training import COLLECTION_VERSION, training_colle
 from wll import benchmark, business_study
 from wll.business_scenarios import load_business_registry
 from wll.model import LocalModel
+from wll.prompt_context import context_model_options, load_context_policy
 from wll.protocol import fingerprint
 from wll.ticket_workflow import (
     DOCUMENT_INDEX_SHA256,
@@ -75,6 +82,9 @@ class CollectionRequest:
     output_dir: str | None = None
     work_dir: str | None = None
     freeze_only: bool = False
+    context_policy_path: str | None = None
+    context_policy_sha256: str | None = None
+    tokenizer_path: str | None = None
 
 
 def _frozen_json(path, expected_sha, *, label):
@@ -140,6 +150,32 @@ def _validate_backend(backend, model_id, contract):
     return backend
 
 
+def _context_policy(request, contract, generation, backend):
+    """Return the opt-in frozen policy bound to this contract and backend, or None."""
+    try:
+        policy = load_context_policy(
+            request.context_policy_path, request.context_policy_sha256, request.tokenizer_path,
+            context_tokens=contract["fixed_budgets"]["context_tokens"],
+            max_tokens=generation["max_tokens"], template=business_study.SERVING_TEMPLATE,
+            model_repo=MODEL_REPO,
+        )
+    except ValueError as error:
+        raise CollectionRefused("context_policy_not_verified", str(error)) from None
+    if policy is not None and policy["tokenizer"]["revision"] != backend.get("revision"):
+        raise CollectionRefused(
+            "context_policy_not_verified", "context tokenizer revision differs from the backend",
+        )
+    return policy
+
+
+def _source_identity():
+    """Identify the executed wll package and this entry point for a new context plan."""
+    return {
+        "code_sha256": business_study._source_identity()[0],
+        "entrypoint_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+    }
+
+
 def preflight(request):
     """Validate every frozen input and build the exact 120-task plan without outcomes."""
     collection = _frozen_json(
@@ -166,6 +202,11 @@ def preflight(request):
     generation, business = _validate_contract(contract, registry, collection)
     backend = _frozen_json(request.backend_path, request.backend_sha256, label="backend")
     _validate_backend(backend, request.model_id, contract)
+    policy = _context_policy(request, contract, generation, backend)
+    # Legacy calls pass neither key, so their plan and identity stay unchanged.
+    context = {} if policy is None else {
+        "context_management": policy, "source_identity": _source_identity(),
+    }
     schemas = workflow_tool_schemas(experimental_batch_updates=enabled)
     try:
         registration = business_environment_registration(
@@ -190,6 +231,7 @@ def preflight(request):
             temperature=generation["temperature"],
             request_timeout=generation["request_timeout"],
             prompt_version=generation["prompt_version"], json_output=generation["json_output"],
+            **context,
         )
         # ``build_plan`` omits json_output when false. The frozen contract records
         # it explicitly, so keep the frozen plan byte-identical to that budget.
@@ -294,6 +336,10 @@ def _summary(plan, request, registry, enabled, backend, plan_sha):
         "experimental_batch_updates": enabled,
         "reference_plans_are_training_inputs": False,
         "model_repo": backend["model_repo"],
+        **({} if "context_management" not in plan else {
+            "context_policy_sha256": fingerprint(plan["context_management"]),
+            "source_identity": plan["source_identity"],
+        }),
     }
 
 
@@ -316,6 +362,14 @@ def run_collection(request):
         raise CollectionRefused(
             "invalid_output_path", f"{Path(request.plan_path).parent} is not a directory",
         )
+    context_options = {}
+    if "context_management" in plan:
+        try:
+            context_options = context_model_options(
+                plan["context_management"], request.tokenizer_path,
+            )
+        except ValueError as error:
+            raise CollectionRefused("context_policy_not_verified", str(error)) from None
     served = _probe_backend(request.endpoint, request.model_id, plan["expected_backend"])
     plan_sha = _ensure_plan(request.plan_path, plan)
     tasks = _load_tasks(registry, plan, enabled)
@@ -323,7 +377,7 @@ def run_collection(request):
     model = LocalModel(
         request.endpoint, plan["model_id"], max_tokens=generation["max_tokens"],
         temperature=generation["temperature"], timeout=generation["request_timeout"],
-        json_output=generation["json_output"],
+        json_output=generation["json_output"], **context_options,
     )
     report = benchmark.run_benchmark(
         plan, plan_sha, tasks, model,
@@ -368,6 +422,9 @@ def _request_from_args(args):
         output_dir=args.output,
         work_dir=args.work_dir,
         freeze_only=args.freeze_only,
+        context_policy_path=args.context_policy,
+        context_policy_sha256=args.context_policy_sha256,
+        tokenizer_path=args.tokenizer,
     )
 
 
@@ -390,6 +447,9 @@ def main(argv=None):
     parser.add_argument("--endpoint")
     parser.add_argument("--output")
     parser.add_argument("--work-dir")
+    parser.add_argument("--context-policy", help="opt-in frozen context policy JSON")
+    parser.add_argument("--context-policy-sha256", help="canonical fingerprint of the policy")
+    parser.add_argument("--tokenizer", help="local tokenizer directory named by the policy")
     args = parser.parse_args(argv)
     if not args.freeze_only and (args.endpoint is None or args.output is None):
         parser.error("--endpoint and --output are required unless --freeze-only is set")

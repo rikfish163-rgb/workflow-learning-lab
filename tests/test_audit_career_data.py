@@ -16,6 +16,7 @@ from scripts import export_career_sft as exporter
 from scripts.career_9b_sft import PLAN_SCHEMA, encode_rows
 from scripts.inspect_training_assets import file_sha256
 from wll.benchmark import build_plan, run_benchmark
+from wll.prompt_context import CONTEXT_POLICY, prepare_observations
 from wll.protocol import fingerprint
 from wll.storage import atomic_json
 from wll.ticket_suite import suite_registration, suite_tasks
@@ -52,6 +53,33 @@ class FixtureModel(TicketDemoModel):
         "model_repo": "Qwen/Qwen3.5-9B", "plan_sha256": "a" * 64,
         "gpu_uuid": "CPU-audit-fixture", "purpose": "synthetic_cpu_harness",
     }
+
+
+class ContextFixtureModel(FixtureModel):
+    context_policy = CONTEXT_POLICY
+    context_tokens = 200_000
+
+    def _next_action(self, history, customer, subject, patch):
+        if len(history) == 1:
+            return history[0][0]
+        return super()._next_action(history, customer, subject, patch)
+
+    def generate(self, messages, seed):
+        result = super().generate(messages, seed)
+
+        def count(values):
+            return sum(len(message["content"].encode()) for message in values)
+
+        prepared, receipt, tokens = prepare_observations(
+            messages, count, self.context_tokens - self.max_tokens,
+        )
+        receipt.update({
+            "policy": CONTEXT_POLICY, "raw_prompt_tokens": count(messages),
+            "prepared_prompt_tokens": tokens, "context_tokens": self.context_tokens,
+            "reserved_generation_tokens": self.max_tokens,
+            "messages_sha256": fingerprint(prepared),
+        })
+        return {**result, "prompt_tokens": tokens, "context_preparation": receipt}
 
 
 def write_rows(path, rows):
@@ -107,6 +135,11 @@ def collect_and_export(root, *, tasks=None, seeds=(17,), registration=None, mode
         seeds=seeds, max_steps=24, temperature=model.temperature, request_timeout=model.timeout,
         prompt_version="ticket-json-v2",
         excluded_scenarios=scopes["excluded_dev_scenarios"] + scopes["excluded_test_scenarios"],
+        context_management=(
+            {"policy": model.context_policy, "context_tokens": model.context_tokens,
+             "reserved_generation_tokens": model.max_tokens}
+            if getattr(model, "context_policy", None) is not None else None
+        ),
     )
     run = root / "run"
     configuration = dict(registration["budgets"])
@@ -175,6 +208,8 @@ def test_real_export_receipts_source_binding_and_aggregate_only_read_only_result
     ))
     assert result["diversity"]["episodes"]["represented_episodes"] == 8
     assert result["diversity"]["scenarios"]["distinct"] == 4
+    assert result["diversity"]["scenarios"]["length_selection"] is None
+    assert result["diversity"]["actions"]["public_tool_length_selection"] is None
     assert result["diversity"]["sources"]["distinct_models"] == 1
     assert result["checks"]["nonthinking_prefix"] is None
     assert result["checks"]["all_raw_causal_targets"] is None
@@ -376,6 +411,48 @@ def test_hash_repaired_actor_history_still_differs_from_frozen_source(bundle):
     assert "frozen_source" in result["failed_checks"]
 
 
+def test_reference_context_is_recognized_and_keeps_source_provenance_required(bundle):
+    from wll.prompt_context import compact_observations
+
+    rows = rows_at(bundle)
+    for row in rows:
+        row["messages"] = compact_observations(row["messages"][:-1])[0] + [row["messages"][-1]]
+    replace_rows(bundle, rows)
+    result = audit_bundle(bundle)
+    assert result["checks"]["actor_content_boundary"] is True
+    assert "frozen_source" in result["failed_checks"]
+    reply = next(row for row in rows if row["step_index"] > 0)["messages"][3]
+    value = json.loads(reply["content"])
+    value["value"]["eval_goal"] = "private-verifier-sentinel-in-reference-context"
+    reply["content"] = json.dumps(value)
+    replace_rows(bundle, rows)
+    result = audit_bundle(bundle)
+    assert "actor_content_boundary" in result["failed_checks"]
+    assert "private-verifier-sentinel-in-reference-context" not in json.dumps(result)
+
+
+def test_context_prepared_export_counts_document_sources_once_and_preserves_provenance(tmp_path):
+    exported = collect_and_export(
+        tmp_path, tasks=calibration_tasks()[:1], model=ContextFixtureModel(),
+    )
+    rows = rows_at(exported["bundle"])
+    citation_ids = set()
+    references = 0
+    for row in rows:
+        for message in row["messages"][3:-1:2]:
+            envelope = json.loads(message["content"])
+            references += "observation_ref" in envelope
+            for hit in envelope.get("value", {}).get("result", {}).get("hits", []):
+                citation_ids.add((hit["source"], hit["doc_id"], hit["version"]))
+    assert len(citation_ids) == 3 and references > 0
+    result = audit_bundle(exported["bundle"], source_run=exported["source_run"])
+    assert result["status"] == "passed" and result["checks"]["frozen_source"] is True
+    assert result["diversity"]["sources"]["distinct_document_sources"] == len(citation_ids)
+    rendered = json.dumps(result)
+    assert all(source not in rendered and doc_id not in rendered
+               for source, doc_id, _ in citation_ids)
+
+
 def test_nonthinking_reencoding_checks_all_rows_and_causal_target_distributions(bundle, tmp_path):
     encoded_path, receipt_path, encoded, receipt = encoded_bundle(bundle, tmp_path)
     result = audit_bundle(bundle, encoded_path=encoded_path, encoding_audit_path=receipt_path,
@@ -456,15 +533,45 @@ def test_saved_encoding_receipt_reconciles_each_source_row(bundle, tmp_path, mut
     atomic_json(receipt_path, receipt)
     result = audit_bundle(bundle, encoded_path=encoded_path, encoding_audit_path=receipt_path)
     assert "encoding_accounting" in result["failed_checks"]
+    assert result["diversity"]["actions"]["public_tool_length_selection"] is None
+    assert result["diversity"]["scenarios"]["length_selection"] is None
 
 
 def test_overlength_and_exact_limit_rows_keep_all_raw_target_accounting(bundle, tmp_path):
     _, _, _, unbounded = encoded_bundle(bundle, tmp_path)
     limit = min(row["input_tokens"] for row in unbounded["rows"])
     encoded_path, receipt_path, _, receipt = encoded_bundle(bundle, tmp_path, max_length=limit)
+    saved = audit_bundle(bundle, encoded_path=encoded_path, encoding_audit_path=receipt_path)
+    assert saved["status"] == "passed"
+    assert saved["checks"]["encoded_source_alignment"] is True
+    assert saved["tokens"]["measurement_source"] == "encoding_receipt"
+    tools = saved["diversity"]["actions"]["public_tool_length_selection"]
+    assert tools["document_search"]["kept_rows"] == 1
+    assert tools["document_search"]["skipped_overlength_rows"] == 7
+    assert tools["document_search"]["min_context_tokens_for_one_row"] == limit
+    for name in ("ticket_update", "ticket_readback"):
+        assert tools[name]["kept_rows"] == 0
+        assert tools[name]["skipped_overlength_rows"] == 10
+
+    lengths = {}
+    for row, record in zip(rows_at(bundle), unbounded["rows"], strict=True):
+        name = json.loads(row["messages"][-1]["content"])["name"]
+        lengths.setdefault(name, []).append(record["input_tokens"])
+    assert tools.keys() == lengths.keys()
+    for name, full_lengths in lengths.items():
+        assert tools[name]["min_context_tokens_for_one_row"] == min(full_lengths)
+        assert tools[name]["min_context_tokens_for_all_rows"] == max(full_lengths)
+    assert saved["diversity"]["scenarios"]["length_selection"] == [
+        {"kept_rows": 0, "skipped_overlength_rows": 12},
+        {"kept_rows": 0, "skipped_overlength_rows": 12},
+        {"kept_rows": 0, "skipped_overlength_rows": 13},
+        {"kept_rows": 1, "skipped_overlength_rows": 17},
+    ]
+
     result = audit_bundle(bundle, encoded_path=encoded_path, encoding_audit_path=receipt_path,
                           tokenizer=ByteTokenizer(), max_length=limit)
     assert result["status"] == "passed"
+    assert result["diversity"] == saved["diversity"]
     tokens = result["tokens"]
     assert tokens["kept_rows"]["input_tokens"]["maximum"] == limit
     assert tokens["skipped_rows"]["input_tokens"]["minimum"] > limit

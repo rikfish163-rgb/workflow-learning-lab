@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -197,6 +198,141 @@ def test_export_rejects_changed_active_contract_before_reading_run_files(registr
             collection_sha256=fingerprint(collection), protocol_contract=contract,
             gpu_receipt=tmp_path / "missing-gpu.json", output=tmp_path / "not-exported",
         )
+
+
+def test_historical_closed_training_collection_keeps_zero_targets_and_rejects_cost_tampering(registry, tmp_path):
+    from wll.benchmark import build_plan, run_benchmark
+    from wll.model import ContextBudgetExceeded
+    from wll.storage import atomic_json
+    from wll.ticket_workflow import workflow_tool_schemas
+
+    collection = training_collection_plan(registry)
+    roster = {task.task_id: task for task in registry.tasks("train", tools=workflow_tool_schemas())}
+    backend = {"kind": "public-contract-test-fixture", "model_repo": "Qwen/Qwen3.5-9B",
+               "gpu_uuid": "CPU-fixture", "plan_sha256": "a" * 64}
+
+    class NoTargetModel:
+        model_id = "Qwen/Qwen3.5-9B"
+        max_tokens = 16
+        temperature = 0
+        timeout = 180
+
+        def generate(self, messages, seed):
+            raise ContextBudgetExceeded(request_dispatched=False)
+
+    class NoActionWorld:
+        def execute(self, action):
+            raise AssertionError("Rejected generation must not execute an action")
+
+        def completed(self):
+            return False
+
+        def evaluate(self):
+            return False
+
+        def close(self):
+            pass
+
+    model = NoTargetModel()
+    plan = build_plan(
+        collection["task_ids"], model_id=model.model_id, environment_id="synthetic-business-training",
+        expected_backend=backend, split="train", seeds=collection["seeds"], max_steps=1,
+        max_tokens=model.max_tokens, temperature=model.temperature, request_timeout=model.timeout,
+        prompt_version="ticket-json-v3", purpose="first_attempt_comparison",
+        excluded_scenarios=collection["excluded_dev_scenarios"] + collection["excluded_test_scenarios"],
+    )
+    run = tmp_path / "closed-collection"
+    report = run_benchmark(
+        plan, fingerprint(plan), [roster[task_id] for task_id in collection["task_ids"]], model,
+        lambda task: NoActionWorld(), output=run,
+    )
+    assert report["successes"] == 0 and report["known_failures"] == len(collection["task_ids"])
+    historical = copy.deepcopy(report)
+    historical["cost"].pop("generation_usage_accounting")
+    historical["cost"]["interpretation"] = (
+        "Returned-response tokens include failed attempts. Missing responses "
+        "have unknown token cost. Execution requests count action dispatches. "
+        "Pending evaluations have unknown latency. "
+        "Native worker counts and closure receipts come from private journals. "
+        "Resource costs are caller-supplied receipts."
+    )
+    atomic_json(run / "report.json", historical)
+    gpu = tmp_path / "closed-cpu-fixture.json"
+    atomic_json(gpu, {"plan_sha256": backend["plan_sha256"], "gpu": {"gpu_uuid": "CPU-fixture"},
+                      "status": "service_closed", "observed_process_seconds": 1})
+    before = {path: path.read_bytes() for path in run.iterdir() if path.is_file()}
+    output = tmp_path / "no-export"
+    arguments = {
+        "run": run, "registry": registry, "collection": collection,
+        "collection_sha256": fingerprint(collection), "gpu_receipt": gpu, "output": output,
+        "protocol_contract": {"role": "protocol", "data_plan_sha256": collection["data_plan_sha256"],
+                              "fixed_budgets": {"business": {}, "generation": plan["budget"]}},
+    }
+    with pytest.raises(ValueError, match="There are no verified model successes"):
+        export_business_training(**arguments)
+    assert not output.exists() and {path: path.read_bytes() for path in before} == before
+    historical["cost"]["known_prompt_tokens"] += 1
+    atomic_json(run / "report.json", historical)
+    with pytest.raises(ValueError, match="Complete frozen real-model train collection"):
+        export_business_training(**arguments)
+    assert not output.exists()
+
+
+def test_actor_observation_references_retain_late_train_targets_at_4096():
+    """Synthetic byte tokens exercise first-attempt row export and the SFT length filter."""
+    from test_career_9b_sft import Tokenizer as ByteTokenizer
+
+    from scripts.career_9b_sft import encode_rows
+    from wll.prompt_context import CONTEXT_POLICY, prepare_observations
+    from wll.protocol import Task
+    from wll.training import encode_target
+
+    def step(name, arguments, result):
+        return Step(json.dumps({"name": name, "arguments": arguments}),
+                    json.dumps({"ok": True, "result": result}))
+
+    ticket = {"ticket_id": "T-001"}
+    write = {**ticket, "request_id": "r1"}
+    query = step("business_query", {"sql": "SELECT ticket_id, subject FROM tickets", "parameters": []},
+                 {"columns": ["ticket_id", "subject"], "rows": [["T-001", "x" * 670]]})
+    readback = {"committed_ticket": {**ticket, "priority": "high", "description": "y" * 1300}}
+    steps = [query, query, query, step("ticket_get", ticket, {**ticket, "version": 1}),
+             step("ticket_update", {**write, "expected_version": 1, "patch": {"priority": "high"}},
+                  {**write, "version": 2}),
+             step("ticket_readback", write, readback), step("finish", {"status": "success"}, {"accepted": True})]
+    episode = Episode(Task("synthetic_001", "synthetic", "train", "Update the priority of the fixture ticket."),
+                      "synthetic_cpu", 41, steps, True, "completed", metadata={"prompt_version": "ticket-json-v2"})
+    raw = export_first_attempt_examples([episode])
+    actor = export_first_attempt_examples([
+        replace(episode, metadata={**episode.metadata, "context_policy": CONTEXT_POLICY})])
+    tokenizer = ByteTokenizer()
+
+    def prompt_tokens(messages):
+        return len(tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True,
+                                                 enable_thinking=False))
+
+    for original, prepared in zip(raw, actor, strict=True):
+        # The actor has a larger context than the 4096-token training encoder.
+        request, receipt, _ = prepare_observations(original["messages"][:-1], prompt_tokens, 16384 - 1024)
+        assert prepared["messages"] == request + [original["messages"][-1]]
+        assert not receipt.get("omitted_read_observations")
+    observations = [json.loads(message["content"]) for message in actor[-1]["messages"][3:-1:2]]
+    assert observations[0]["value"] == json.loads(query.observation)
+    assert [item["observation_ref"] for item in observations[1:3]] == [1, 1]
+    assert observations[-1]["value"]["result"] == readback
+
+    _, raw_audit = encode_rows(raw, tokenizer, 4096)
+    kept, actor_audit = encode_rows(actor, tokenizer, 4096)
+    assert [entry["skipped"] for entry in raw_audit["rows"]] == [False] * 3 + [True] * 4
+    assert [entry["skipped"] for entry in actor_audit["rows"]] == [False] * 6 + [True]
+    assert actor_audit["rows"][-1]["reason"] == "overlength"
+    for original, encoded, entry in zip(raw[:6], kept, actor_audit["rows"][:6], strict=True):
+        # Encode the full baseline too, including rows rejected at the training limit.
+        full = encode_target(tokenizer, original["messages"], max_length=16384, enable_thinking=False)
+        target_ids = [label for label in full["labels"] if label != -100]
+        assert target_ids == list((original["messages"][-1]["content"] + "</assistant>").encode())
+        assert encoded["labels"] == [-100] * entry["prompt_tokens"] + target_ids
+        assert encoded["input_ids"][entry["prompt_tokens"]:] == target_ids
 
 
 def test_action_diversity_does_not_count_renamed_ticket_or_request_identifiers():

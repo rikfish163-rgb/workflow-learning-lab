@@ -78,7 +78,7 @@ class FixtureModel:
         if index in self.fail_calls:
             raise ConnectionError("private-model-transport-sentinel")
         if index in self.reject_calls:
-            raise ContextBudgetExceeded()
+            raise ContextBudgetExceeded(request_dispatched=False)
         return {
             "text": self.actions.get(index, ACTION), "prompt_tokens": 10, "completion_tokens": 2,
             "backend": self.backend,
@@ -506,6 +506,26 @@ def test_context_rejection_is_a_verified_failure_with_known_zero_response_tokens
     assert arm["cost"]["generation_rejections"] == 1
     assert arm["cost"]["token_cost_complete"]
     assert arm["cost"]["coverage"]["generation_calls_with_unknown_usage"] == 0
+
+
+def test_historical_context_rejection_does_not_claim_known_zero_cost(tmp_path):
+    study = frozen_study(tmp_path)
+    result = execute_arm(study, "A", reject_calls=[0])
+    directory = result["directory"]
+    events = [json.loads(line) for line in (directory / "events.jsonl").read_text().splitlines()]
+    for event in events:
+        if event["event"] == "generation_rejected":
+            for key in ("request_dispatched", "usage", "usage_complete"):
+                event.pop(key, None)
+    write_journal(directory / "events.jsonl", events)
+    report = json.loads((directory / "report.json").read_text())
+    report["cost"].pop("generation_usage_accounting", None)
+    report["cost"]["token_cost_complete"] = True
+    (directory / "report.json").write_text(json.dumps(report))
+    arm = analyze(study, {"A": result})["arms"]["A"]
+    assert arm["known_failures"] == arm["completed"] == 24
+    assert arm["cost"]["token_cost_complete"] is False
+    assert arm["cost"]["coverage"]["generation_calls_with_unknown_usage"] == 1
 
 
 def test_pending_generation_unstarted_pairs_and_missing_arms_keep_unknown_coverage(tmp_path):

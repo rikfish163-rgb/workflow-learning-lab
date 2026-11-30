@@ -75,8 +75,8 @@ RUNTIME_FILES = {
 }
 SOURCE_FILES = tuple(dict.fromkeys((
     *pilot.SOURCE_FILES, "scripts/career_vllm_service.py", "scripts/career_vllm_worker.py",
-    "scripts/career_streaming_service.py", "wll/vllm_gateway.py",
-    "wll/protocol.py", "docs/INFERENCE_RUNTIME_COMPATIBILITY_2026-11-23.md",
+    *pilot.STREAM_SOURCE_FILES, "wll/vllm_gateway.py",
+    "docs/INFERENCE_RUNTIME_COMPATIBILITY_2026-11-23.md",
 )))
 RECIPE = {
     "quantization": "bitsandbytes", "load_format": "bitsandbytes",

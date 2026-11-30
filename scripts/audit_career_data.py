@@ -19,7 +19,8 @@ from scripts.career_9b_sft import (
 )
 from scripts.export_career_sft import REPLAY_COST_FIELDS, RUN_FILES, _validate_ticket_cost
 from scripts.inspect_training_assets import file_sha256
-from wll.benchmark import validate_plan
+from wll.benchmark import _snapshot_cost, report_benchmark, validate_plan
+from wll.prompt_context import CONTEXT_INSTRUCTION, OMITTED_READ_INSTRUCTION
 from wll.prompts import SYSTEMS
 from wll.protocol import Episode, fingerprint
 from wll.ticket_tools import _json_action
@@ -51,7 +52,7 @@ SOURCE_COST_FIELDS = (
     "dataset_validation_calls", "dataset_validation_seconds", "export_and_replay_seconds",
 )
 BENCHMARK_COST_FIELDS = (
-    "generation_calls", "generation_returns", "generation_failures", "generation_rejections",
+    "generation_usage_accounting", "generation_calls", "generation_returns", "generation_failures", "generation_rejections",
     "pending_generation_calls", "known_prompt_tokens", "known_completion_tokens",
     "token_cost_complete", "generated_steps", "replayed_steps", "observed_generation_seconds",
     "observed_study_seconds", "evaluation_calls", "evaluation_failures", "pending_evaluation_calls",
@@ -150,9 +151,11 @@ def _validate_boundary(rows, manifest):
     }), "verifier payload in export metadata")
     for row in rows:
         messages = row["messages"]
-        require(messages[0]["content"] in (
-            SYSTEMS["ticket-json-v1"], SYSTEMS["ticket-json-v2"],
-        ), "unbound system prompt")
+        require(messages[0]["content"] in {
+            SYSTEMS[version] + suffix
+            for version in ("ticket-json-v1", "ticket-json-v2")
+            for suffix in ("", CONTEXT_INSTRUCTION, CONTEXT_INSTRUCTION + OMITTED_READ_INSTRUCTION)
+        }, "unbound system prompt")
         supervisor, separator, instruction = messages[1]["content"].partition("\nTask: ")
         require(separator and supervisor.startswith("Supervisor: "), "public task envelope differs")
         public = _parse(supervisor.removeprefix("Supervisor: "))
@@ -196,7 +199,11 @@ def _admitted_rows(rows, manifest):
     return result
 
 
-def _diversity(rows, episodes):
+def _length_counts(total, skipped):
+    return {"kept_rows": total - skipped, "skipped_overlength_rows": skipped}
+
+
+def _diversity(rows, episodes, accounting):
     scenarios = Counter(row["scenario_id"] for row in rows)
     models = Counter(row["source_model"] for row in rows)
     episode_rows = Counter(row["source_episode_hash"] for row in rows)
@@ -207,16 +214,25 @@ def _diversity(rows, episodes):
                        for row in rows)
     targets = _duplicates(row["messages"][-1]["content"] for row in rows)
     tools, canonical, document_sources = Counter(), set(), set()
+    skipped_tools, skipped_scenarios = Counter(), Counter()
+    tool_input_lengths = {}
     invalid_actions = 0
-    for row in rows:
+    for index, row in enumerate(rows):
+        skipped = accounting is not None and accounting[index]["skipped"]
+        if skipped:
+            skipped_scenarios[row["scenario_id"]] += 1
         try:
             action = _json_action(row["messages"][-1]["content"])
         except (ValueError, TypeError):
             invalid_actions += 1
         else:
-            if (type(action["name"]) is str and action["name"] in PUBLIC_TOOLS
-                    and type(action["arguments"]) is dict):
-                tools[action["name"]] += 1
+            name = action["name"]
+            if type(name) is str and name in PUBLIC_TOOLS and type(action["arguments"]) is dict:
+                tools[name] += 1
+                if accounting is not None:
+                    tool_input_lengths.setdefault(name, []).append(accounting[index]["input_tokens"])
+                if skipped:
+                    skipped_tools[name] += 1
                 canonical.add(json.dumps(action, sort_keys=True, ensure_ascii=False))
             else:
                 invalid_actions += 1
@@ -226,6 +242,9 @@ def _diversity(rows, episodes):
                 reply = _parse(message["content"])
             except ValueError:
                 continue
+            if (type(reply) is dict and set(reply) == {"observation_id", "value"}
+                    and type(reply["observation_id"]) is int and reply["observation_id"] > 0):
+                reply = reply["value"]
             if type(reply) is not dict or type(reply.get("result")) is not dict:
                 continue
             hits = reply["result"].get("hits", [])
@@ -234,11 +253,26 @@ def _diversity(rows, episodes):
                     if type(hit) is dict and all(type(hit.get(key)) is str
                                                 for key in ("source", "doc_id", "version")):
                         document_sources.add((hit["source"], hit["doc_id"], hit["version"]))
+    tool_selection = scenario_selection = None
+    if accounting is not None:
+        tool_selection = {
+            name: {
+                **_length_counts(count, skipped_tools[name]),
+                "min_context_tokens_for_one_row": min(tool_input_lengths[name]),
+                "min_context_tokens_for_all_rows": max(tool_input_lengths[name]),
+            }
+            for name, count in sorted(tools.items())
+        }
+        scenario_selection = sorted(
+            (_length_counts(count, skipped_scenarios[name]) for name, count in scenarios.items()),
+            key=lambda counts: (counts["kept_rows"], counts["skipped_overlength_rows"]),
+        )
     return {
         "rows_analyzed": len(rows),
         "scenarios": {
             "distinct": len(scenarios), "rows_per_scenario": _distribution(scenarios.values()),
             "episodes_per_scenario": _distribution(scenario_episodes.values()),
+            "length_selection": scenario_selection,
         },
         "sources": {
             "distinct_models": len(models), "rows_per_model": _distribution(models.values()),
@@ -259,6 +293,7 @@ def _diversity(rows, episodes):
         "actions": {
             "public_tool_counts": dict(sorted(tools.items())), "distinct_tools": len(tools),
             "distinct_canonical_actions": len(canonical), "invalid_targets": invalid_actions,
+            "public_tool_length_selection": tool_selection,
         },
         "duplicates": {
             "full_history_and_target": full, "repeated_target_text": targets,
@@ -491,6 +526,13 @@ def _validate_source_run(directory, manifest, proof, evidence, rows):
             require(type(source_cost[cost_field]) is int
                     and source_cost[cost_field] == report[report_field], "source failure cost differs")
     if "benchmark" in source_cost:
+        if "generation_usage_accounting" in source_cost["benchmark"]:
+            current_report = report_benchmark(directory)
+            snapshot = {**current_report, "cost": _snapshot_cost(
+                current_report["cost"], report["cost"], _read_rows(directory / "events.jsonl"),
+            )}
+            require(snapshot == report, "source report differs from journals")
+            report = current_report
         benchmark = {key: value for key, value in report["cost"].items()
                      if key not in {"interpretation", "external_resource_cost"}}
         resource = report["cost"].get("external_resource_cost")
@@ -685,7 +727,7 @@ def audit_export(
         check("actor_content_boundary", _validate_boundary, rows, manifest)
     else:
         checks["actor_content_boundary"] = None
-    admitted = _admitted_rows(rows, manifest)
+    admitted = rows if checks["dataset_contract"] else _admitted_rows(rows, manifest)
     episodes = manifest.get("episodes", [])
     if (type(episodes) is not list or not all(type(episode) is dict and all(
             type(episode.get(key)) is str for key in (
@@ -693,8 +735,6 @@ def audit_export(
                 "backend_sha256", "benchmark_plan_sha256",
             )) and type(episode.get("seed")) is int for episode in episodes)):
         episodes = []
-    diversity = _diversity(admitted, episodes)
-    diversity["rows_excluded_from_metrics"] = len(rows) - len(admitted)
     proof_path = Path(replay_proof_path) if replay_proof_path else directory / "replay-proof.json"
     evidence_path = (
         Path(replay_evidence_path) if replay_evidence_path else directory / "replay-evidence.json"
@@ -729,7 +769,7 @@ def audit_export(
             "frozen_source", _validate_source_run, run_path, manifest, proof, evidence, rows,
         )
     plan = source_result[0] if source_result is not None else None
-    diversity["coverage"] = {
+    coverage = {
         "allowed_train_scenarios": len(manifest["allowed_train_scenarios"])
         if type(manifest.get("allowed_train_scenarios")) is list else None,
         "selected_plan_scenarios": len({task.rsplit("_", 1)[0] for task in plan["task_ids"]})
@@ -868,6 +908,9 @@ def audit_export(
         "all_rows": None, "kept_rows": _token_distributions(valid_encoded)["kept_rows"]
         if encoded is not None else None, "skipped_rows": None,
     }
+    diversity = _diversity(admitted, episodes, accounting)
+    diversity["rows_excluded_from_metrics"] = len(rows) - len(admitted)
+    diversity["coverage"] = coverage
     cost = manifest.get("source_cost", {})
     if type(cost) is not dict:
         cost = {}

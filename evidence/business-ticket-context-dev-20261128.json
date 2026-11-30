@@ -1,0 +1,257 @@
+{
+  "schema_version": "wll-business-ticket-context-dev-v1",
+  "observed_utc": "2026-11-28T14:25:12.822752+00:00",
+  "evidence_scope": "real_model",
+  "partition": "dev",
+  "seeds": [
+    43
+  ],
+  "same_gpu_uuid": true,
+  "comparison_sha256": "21e96046eb4bfe8db71cbb8010bf60ad322bc43de5df5befc8bd9c062607a436",
+  "paired_report_file_sha256": "e3b73f667ab6e1c72a83d853b53b77d8386652fc690d8452b41457770c396b48",
+  "cpu_recomputation_matches": true,
+  "matched_fresh_observation_pairs": 30,
+  "pair_exclusions": {},
+  "paired": {
+    "scheduled_pairs": 30,
+    "n_pairs": 27,
+    "unknown_pairs": 3,
+    "both_success": 1,
+    "both_failure": 23,
+    "helped": 1,
+    "harmed": 2,
+    "original_success_rate_complete_cases": 0.1111111111111111,
+    "adapter_success_rate_complete_cases": 0.07407407407407407,
+    "delta_complete_cases": -0.037037037037037035,
+    "cluster_bootstrap_ci95": [
+      -0.11538461538461539,
+      0.0
+    ],
+    "scenario_count": 10,
+    "bootstrap_degenerate": false,
+    "delta_all_scheduled": null,
+    "delta_bounds_all_scheduled": [
+      -0.03333333333333333,
+      0.06666666666666667
+    ],
+    "discordant_pairs": 3,
+    "exact_discordant_binomial_pvalue": 1.0,
+    "helped_fraction_discordant_wilson_ci95": [
+      0.06149194472039632,
+      0.7923403991979523
+    ],
+    "both_unknown": 0,
+    "original_unknown_only": 0,
+    "adapter_unknown_only": 3
+  },
+  "context_budget": {
+    "declared_context_tokens": 16384,
+    "generation_reserve_tokens": 1024,
+    "affected_pairs": {
+      "original_only": 0,
+      "adapter_only": 0,
+      "both": 0
+    },
+    "arms": {
+      "original": {
+        "affected_attempts": 0,
+        "attempts_with_context_rejections": 0,
+        "context_rejections": 0,
+        "attempts_with_over_budget_returns": 0,
+        "over_budget_returns": 0,
+        "max_known_prompt_tokens": 13813
+      },
+      "adapter": {
+        "affected_attempts": 0,
+        "attempts_with_context_rejections": 0,
+        "context_rejections": 0,
+        "attempts_with_over_budget_returns": 0,
+        "over_budget_returns": 0,
+        "max_known_prompt_tokens": 14325
+      }
+    }
+  },
+  "context_preparation": {
+    "original": {
+      "prepared_requests": 1076,
+      "raw_prompt_tokens": 15303786,
+      "prepared_prompt_tokens": 6289082,
+      "observation_references": 22128,
+      "requests_with_omitted_reads": 0,
+      "omitted_read_observations": 0,
+      "max_prepared_prompt_tokens": 13813,
+      "requests_rejected_before_transport": 0,
+      "requests_rejected_by_gateway": 0,
+      "returned_prompt_count_mismatches": 0
+    },
+    "adapter": {
+      "prepared_requests": 2491,
+      "raw_prompt_tokens": 67717725,
+      "prepared_prompt_tokens": 15418154,
+      "observation_references": 101913,
+      "requests_with_omitted_reads": 0,
+      "omitted_read_observations": 0,
+      "max_prepared_prompt_tokens": 14325,
+      "requests_rejected_before_transport": 0,
+      "requests_rejected_by_gateway": 0,
+      "returned_prompt_count_mismatches": 0
+    }
+  },
+  "context_validation_passed": false,
+  "context_gate_observation": {
+    "context_rejections": 0,
+    "over_budget_returns": 0,
+    "returned_token_count_mismatches": 0,
+    "infrastructure_unknowns": 3
+  },
+  "development_decision": {
+    "advance_to_heldout": false,
+    "failed_conditions": [
+      "more_matched_verified_first_successes",
+      "positive_all_scheduled_delta_lower_bound"
+    ],
+    "helped": 1,
+    "harmed": 2,
+    "scheduled_pairs": 30,
+    "n_pairs": 27,
+    "unknown_pairs": 3,
+    "delta_bounds_all_scheduled": [
+      -0.03333333333333333,
+      0.06666666666666667
+    ],
+    "observed_false_completions": {
+      "original": {
+        "false_completion_count": 25,
+        "completed": 30,
+        "unknown_outcomes": 0
+      },
+      "adapter": {
+        "false_completion_count": 8,
+        "completed": 27,
+        "unknown_outcomes": 3
+      }
+    }
+  },
+  "arms": {
+    "original": {
+      "scheduled": 30,
+      "completed": 30,
+      "successes": 3,
+      "false_completion_count": 25,
+      "infrastructure_errors": 0,
+      "known_failures": 27,
+      "unknown_outcomes": 0,
+      "cost": {
+        "generation_calls": 1076,
+        "generation_returns": 1076,
+        "generation_rejections": 0,
+        "generation_failures": 0,
+        "known_prompt_tokens": 6289082,
+        "known_completion_tokens": 51522,
+        "known_business_tool_calls": 784,
+        "observed_study_seconds": 4897.144008817966,
+        "token_cost_complete": true
+      }
+    },
+    "adapter": {
+      "scheduled": 30,
+      "completed": 27,
+      "successes": 2,
+      "false_completion_count": 8,
+      "infrastructure_errors": 3,
+      "known_failures": 25,
+      "unknown_outcomes": 3,
+      "cost": {
+        "generation_calls": 2492,
+        "generation_returns": 2491,
+        "generation_rejections": 0,
+        "generation_failures": 1,
+        "known_prompt_tokens": 15418154,
+        "known_completion_tokens": 132734,
+        "known_business_tool_calls": 2432,
+        "observed_study_seconds": 14333.222811335,
+        "token_cost_complete": false
+      }
+    }
+  },
+  "service_receipts": {
+    "original": {
+      "cleanup_verified": true,
+      "owned_cuda_processes_remaining": 0,
+      "physical_gpu_index": 1,
+      "model_service_seconds": 5026.675895490043,
+      "model_loading_seconds": 114.56794917804655,
+      "registered_runtime_seconds": 14400,
+      "queue_exit_code": 143,
+      "queue_stop_reason": null,
+      "queue_result_sha256": "f53ec4f218eeb72cd7991dd1616f5be24f24559b6884fae3168c8a85d289020d",
+      "gateway_requests": 1076,
+      "gateway_upstream_attempts": 1076,
+      "gateway_over_budget_requests": 0,
+      "gateway_unknown_budget_requests": 0,
+      "gateway_known_prompt_tokens": 6289082,
+      "gateway_known_completion_tokens": 51522,
+      "gateway_and_valid_client_prompt_costs_agree": true,
+      "gateway_and_client_generation_returns_agree": true,
+      "gateway_and_client_generation_attempts_agree": true,
+      "gateway_and_client_per_request_usage_agrees": true,
+      "raw_histories_over_budget": 254,
+      "infrastructure_errors_by_type": {},
+      "missing_preparations": 0,
+      "model_service_status_sha256": "254dda508e6b7eda0e99dd767cf03af4af97f9f51b14089ac0163ae9f59b9d44",
+      "gateway_request_ledger_sha256": "e36bf408f28d80aec19e8aafb018cf7e03fbbcff18b457187e0fc3c8cea4bfe9",
+      "arm_seal_sha256": "9fd7d12692fc9fdcf7912c734d5265b1dee5109fec01536aa23499f826936606"
+    },
+    "adapter": {
+      "cleanup_verified": true,
+      "owned_cuda_processes_remaining": 0,
+      "physical_gpu_index": 1,
+      "model_service_seconds": 14402.013629158027,
+      "model_loading_seconds": 54.52234262001002,
+      "registered_runtime_seconds": 14400,
+      "queue_exit_code": 124,
+      "queue_stop_reason": "runtime_limit",
+      "queue_result_sha256": "73f32aad7d740c9b3fae0b62eeddc2ea4571dcd2b19d30fefb2c50ca560212d8",
+      "gateway_requests": 2492,
+      "gateway_upstream_attempts": 2492,
+      "gateway_over_budget_requests": 0,
+      "gateway_unknown_budget_requests": 1,
+      "gateway_known_prompt_tokens": 15418154,
+      "gateway_known_completion_tokens": 132734,
+      "gateway_and_valid_client_prompt_costs_agree": true,
+      "gateway_and_client_generation_returns_agree": true,
+      "gateway_and_client_generation_attempts_agree": true,
+      "gateway_and_client_per_request_usage_agrees": true,
+      "raw_histories_over_budget": 1410,
+      "infrastructure_errors_by_type": {
+        "TicketEnvironmentTransportError": 2,
+        "HTTPError": 1
+      },
+      "missing_preparations": 0,
+      "model_service_status_sha256": "6526a1119a9766401d0d6da5e459bc7ba307506ff8b56d6efa5e49c2f063396a",
+      "gateway_request_ledger_sha256": "cc507ab07c028a6c57ba26825057cdda2cbcad38ad457956c249ab59883934ac",
+      "arm_seal_sha256": "da3175f389b167a81faf6153376428d503b0a6c77979e0615910ca6f7a3a8637"
+    }
+  },
+  "owned_unit_inactive": true,
+  "protocol_sha256": "f8dfef5c2a2c8d566035eb8258748af7110aa3e5da57bf801a85b0738ee61f90",
+  "registry_sha256": "2fc6d70dd8604aa1dacd665400650997916c4ea0353618d97d4348efdad43c61",
+  "context_policy_sha256": "952a7659df1d1f9cc32d706b8d663cdfe83521398dd8e5e081c293bf638d6dc6",
+  "context_validation_decision_file_sha256": "3093b8ad2696ca1486c7aac9e95bfd085f1af066e82417caaf9ca6a6989842d5",
+  "observed_context_checks_passed": true,
+  "prior_development_comparison": {
+    "comparison_sha256": "5e04c98a499c931cf43f7a857b47c66ff852cbcce846d3fe3436d80edf825022",
+    "pairs_excluded_for_context": 19,
+    "pairs_with_two_known_eligible_outcomes": 11
+  },
+  "train_cpu_replay": {
+    "observed_generation_boundaries": 3358,
+    "missing_generation_boundaries": 14,
+    "raw_overflows": 34,
+    "compacted_overflows": 2,
+    "final_overflows": 0,
+    "prepared_maximum_prompt_tokens": 15276,
+    "omitted_older_read_results": 4
+  },
+  "heldout_evaluated": false
+}

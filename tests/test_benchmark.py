@@ -73,6 +73,27 @@ def test_json_output_is_frozen_and_matches_the_model_configuration(tmp_path):
     assert json.loads((output / "plan.json").read_text())["budget"]["json_output"] is True
 
 
+def test_context_preparation_requires_a_matching_frozen_model_configuration(tmp_path):
+    from wll.prompt_context import CONTEXT_POLICY
+
+    model = Model()
+    model.context_policy = CONTEXT_POLICY
+    model.context_tokens = 16384
+    output = tmp_path / "unregistered-context"
+    with pytest.raises(ValueError, match="model context configuration differs"):
+        run_benchmark(plan_for(), fingerprint(plan_for()), TASKS, model, World, output=output)
+    assert model.calls == []
+    assert not output.exists()
+    context = {"policy": CONTEXT_POLICY, "context_tokens": 16384,
+               "reserved_generation_tokens": 512}
+    plan = plan_for(context_management=context)
+    model.context_tokens = 8192
+    with pytest.raises(ValueError, match="model context configuration differs"):
+        run_benchmark(plan, fingerprint(plan), TASKS, model, World, output=output)
+    assert model.calls == []
+    assert not output.exists()
+
+
 @pytest.mark.parametrize("value", [None, 0, 1, "true"])
 def test_json_output_rejects_non_boolean_settings(value):
     with pytest.raises(ValueError, match="must be a boolean"):
@@ -237,6 +258,45 @@ def test_plan_write_is_exclusive_and_changed_hash_fails_before_creating_run(tmp_
     assert not output.exists()
 
 
+def test_optional_source_identity_is_bound_before_dispatch_and_in_saved_reports(tmp_path):
+    source = {
+        "code_sha256": benchmark.execution_source_sha256(),
+        "entrypoint_sha256": "a" * 64,
+    }
+    assert "source_identity" not in plan_for()
+    plan = plan_for(source_identity=source)
+    output = tmp_path / "source-bound"
+    report = run_benchmark(plan, fingerprint(plan), TASKS, Model(), World, output=output)
+    assert report == report_benchmark(output)
+    manifest_path = output / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    assert manifest["code_sha256"] == plan["source_identity"]["code_sha256"]
+    manifest["code_sha256"] = "0" * 64
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="frozen source"):
+        report_benchmark(output)
+
+
+def test_changed_source_refuses_before_output_or_model_call(tmp_path):
+    plan = plan_for(source_identity={"code_sha256": "0" * 64, "entrypoint_sha256": "a" * 64})
+    model = Model()
+    output = tmp_path / "stale-source"
+    with pytest.raises(ValueError, match="frozen source"):
+        run_benchmark(plan, fingerprint(plan), TASKS, model, World, output=output)
+    assert model.calls == [] and not output.exists()
+
+
+@pytest.mark.parametrize("source", [
+    {}, {"code_sha256": "a" * 64},
+    {"code_sha256": "a" * 64, "entrypoint_sha256": "bad"},
+    {"code_sha256": "A" * 64, "entrypoint_sha256": "b" * 64},
+    {"code_sha256": "a" * 64, "entrypoint_sha256": "b" * 64, "extra": True},
+])
+def test_source_identity_requires_exact_frozen_digests(source):
+    with pytest.raises(ValueError, match="source identity"):
+        plan_for(source_identity=source)
+
+
 def test_every_seed_gets_a_fresh_world_and_report_omits_private_content(tmp_path):
     plan, worlds = plan_for(seeds=[17, 29]), []
 
@@ -305,10 +365,11 @@ def test_backend_drift_is_costed_and_aborts_before_executing_the_response(tmp_pa
     assert report["cost"]["token_cost_complete"]
 
 
-def test_context_admission_stop_remains_a_known_incomplete_attempt(tmp_path):
+@pytest.mark.parametrize("dispatched", [False, True, None])
+def test_context_admission_stop_retains_score_and_distinguishes_dispatch_cost(tmp_path, dispatched):
     class Rejected(Model):
         def generate(self, messages, seed):
-            raise ContextBudgetExceeded()
+            raise ContextBudgetExceeded(request_dispatched=dispatched)
 
     tasks = TASKS[:1]
     plan = plan_for(tasks)
@@ -317,8 +378,18 @@ def test_context_admission_stop_remains_a_known_incomplete_attempt(tmp_path):
     assert report["completed"] == report["known_failures"] == 1
     assert report["unknown_outcomes"] == report["infrastructure_errors"] == 0
     assert report["cost"]["generation_rejections"] == 1
-    assert report["cost"]["token_cost_complete"]
+    assert report["cost"]["token_cost_complete"] is (dispatched is False)
     assert report["diagnostics"]["terminations"] == {"context_budget": 1}
+    directory = tmp_path / "run"
+    events = [json.loads(line) for line in (directory / "events.jsonl").read_text().splitlines()]
+    for event in events:
+        if event["event"] == "generation_rejected":
+            for key in ("request_dispatched", "usage", "usage_complete"):
+                event.pop(key, None)
+    (directory / "events.jsonl").write_text("".join(json.dumps(event) + "\n" for event in events))
+    historical = report_benchmark(directory)
+    assert historical["cost"]["token_cost_complete"] is False
+    assert historical["completed"] == historical["known_failures"] == 1
 
 
 def test_explicit_failure_declaration_is_counted_without_a_false_completion(tmp_path):

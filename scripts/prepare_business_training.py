@@ -159,6 +159,24 @@ def _validate_source_episode(episode: Episode, *, tasks: dict, backend: dict) ->
     return successful_steps
 
 
+def _verify_actor_requests(episode, returns, source_plan, budgets):
+    """Admit the actor's actual generation prefixes before replaying a success."""
+    from wll.training import verify_captured_requests
+
+    context = source_plan.get("context_management")
+    if context is None:
+        if (episode.metadata.get("context_policy") is not None
+                or episode.metadata.get("omitted_read_observations")
+                or any(event.get("context_preparation") is not None for event in returns.values())):
+            raise ValueError("Source context preparation lacks a frozen policy.")
+        return
+    if (episode.metadata.get("context_policy") != context["policy"]
+            or context["context_tokens"] != budgets.get("context_tokens")):
+        raise ValueError("Source context preparation differs from the frozen policy or budget.")
+    verify_captured_requests(episode, returns, context_tokens=context["context_tokens"],
+                             max_tokens=source_plan["budget"]["max_tokens"])
+
+
 def export_business_training(
     *, run: str | Path, registry: BusinessRegistry, collection: dict,
     collection_sha256: str, protocol_contract: dict, gpu_receipt: str | Path,
@@ -173,7 +191,7 @@ def export_business_training(
         _replay_first_attempt,
         _validate_ticket_cost,
     )
-    from wll.benchmark import report_benchmark
+    from wll.benchmark import _snapshot_cost, report_benchmark
     from wll.storage import atomic_json
     from wll.ticket_workflow import workflow_tool_schemas
     from wll.training import export_first_attempt_examples
@@ -197,7 +215,9 @@ def export_business_training(
     report = report_benchmark(run)
     saved_report = json.loads((run / "report.json").read_text(encoding="utf-8"))
     source_plan = json.loads((run / "plan.json").read_text(encoding="utf-8"))
-    if (report != saved_report or report["evidence_scope"] != "real_model"
+    events = [json.loads(line) for line in (run / "events.jsonl").read_text(encoding="utf-8").splitlines()]
+    snapshot = {**report, "cost": _snapshot_cost(report["cost"], saved_report["cost"], events)}
+    if (snapshot != saved_report or report["evidence_scope"] != "real_model"
             or report["run_status"] != "finished" or source_plan["split"] != "train"
             or source_plan["task_ids"] != collection["task_ids"]
             or source_plan["seeds"] != collection["seeds"]
@@ -216,9 +236,12 @@ def export_business_training(
         raise ValueError("Closed GPU generation accounting differs from the frozen backend.")
     schemas = workflow_tool_schemas(experimental_batch_updates=enabled)
     tasks = {task.task_id: task for task in registry.tasks("train", tools=schemas)}
-    events = [json.loads(line) for line in (run / "events.jsonl").read_text(encoding="utf-8").splitlines()]
     outcomes = {event["attempt_index"]: event for event in events if event["event"] == "attempt_finished"}
     environments = {event["attempt_index"]: event for event in events if event["event"] == "environment_finished"}
+    generation_returns = {}
+    for event in events:
+        if event["event"] == "generation_returned":
+            generation_returns.setdefault(event["attempt_index"], {})[event["generation_index"]] = event
     sources = [json.loads(line) for line in (run / "episodes.jsonl").read_text(encoding="utf-8").splitlines()]
     successful = [row for row in sources if row["episode"]["success"] is True]
     if not successful:
@@ -259,6 +282,7 @@ def export_business_training(
             if outcome["status"] != "complete" or outcome["cleanup_verified"] is not True:
                 raise ValueError("A source success lacks complete cleanup evidence.")
             successful_steps = _validate_source_episode(episode, tasks=tasks, backend=backend)
+            _verify_actor_requests(episode, generation_returns.get(index, {}), source_plan, budgets)
             attempt = _replay_first_attempt(episode, index, configuration, source_plan["budget"],
                                             source_plan["environment_id"], evidence, persist)
             replay_costs.append(attempt["cost"])

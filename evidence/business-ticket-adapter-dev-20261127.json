@@ -1,0 +1,158 @@
+{
+  "schema_version": "wll-research-summary-v1",
+  "comparison_id": "business-ticket-adapter-dev-20261127-001",
+  "evidence_scope": "real_model",
+  "partition": "dev",
+  "seeds": [
+    43
+  ],
+  "same_physical_gpu": true,
+  "same_serving_runtime": true,
+  "experimental_batch_updates": false,
+  "matched_fresh_observation_pairs": 30,
+  "pair_exclusions": {
+    "context_budget_exceeded": 19
+  },
+  "paired": {
+    "scheduled_pairs": 30,
+    "n_pairs": 11,
+    "unknown_pairs": 19,
+    "both_success": 1,
+    "both_failure": 7,
+    "helped": 2,
+    "harmed": 1,
+    "delta_complete_cases": 0.09090909090909091,
+    "delta_bounds_all_scheduled": [
+      -0.6,
+      0.6666666666666666
+    ],
+    "cluster_bootstrap_ci95": [
+      0.0,
+      0.375
+    ],
+    "exact_discordant_binomial_pvalue": 1.0
+  },
+  "arms": {
+    "original": {
+      "scheduled": 30,
+      "completed": 30,
+      "successes": 4,
+      "known_failures": 26,
+      "unknown_outcomes": 0,
+      "infrastructure_errors": 0,
+      "false_completion_count": 24,
+      "recovered_suffixes": 0,
+      "execution_cost": {
+        "generation_calls": 622,
+        "generation_returns": 620,
+        "generation_rejections": 2,
+        "known_prompt_tokens": 3734627,
+        "known_completion_tokens": 23632,
+        "known_business_tool_calls": 591,
+        "observed_study_seconds": 2447.4712344559957,
+        "token_cost_complete": true
+      },
+      "token_cost_complete_all_scheduled": true,
+      "business_worker_cost_complete_all_started_attempts": true,
+      "matched_first_attempt_successes": 2,
+      "service": {
+        "physical_gpu_index": 1,
+        "observed_process_seconds": 2548.203031252022,
+        "loading_seconds": 96.56221359601477,
+        "cleanup_verified": true
+      }
+    },
+    "adapter": {
+      "scheduled": 30,
+      "completed": 30,
+      "successes": 3,
+      "known_failures": 27,
+      "unknown_outcomes": 0,
+      "infrastructure_errors": 0,
+      "false_completion_count": 9,
+      "recovered_suffixes": 0,
+      "execution_cost": {
+        "generation_calls": 983,
+        "generation_returns": 965,
+        "generation_rejections": 18,
+        "known_prompt_tokens": 7011405,
+        "known_completion_tokens": 41959,
+        "known_business_tool_calls": 951,
+        "observed_study_seconds": 4311.270921431016,
+        "token_cost_complete": true
+      },
+      "token_cost_complete_all_scheduled": true,
+      "business_worker_cost_complete_all_started_attempts": true,
+      "matched_first_attempt_successes": 3,
+      "service": {
+        "physical_gpu_index": 1,
+        "observed_process_seconds": 4352.96607121799,
+        "loading_seconds": 38.52823976500076,
+        "cleanup_verified": true
+      }
+    }
+  },
+  "context_budget": {
+    "declared_context_tokens": 16384,
+    "generation_reserve_tokens": 1024,
+    "affected_pairs": {
+      "original_only": 1,
+      "adapter_only": 16,
+      "both": 2
+    },
+    "arms": {
+      "original": {
+        "affected_attempts": 3,
+        "attempts_with_context_rejections": 2,
+        "context_rejections": 2,
+        "attempts_with_over_budget_returns": 2,
+        "over_budget_returns": 3,
+        "max_known_prompt_tokens": 16377
+      },
+      "adapter": {
+        "affected_attempts": 18,
+        "attempts_with_context_rejections": 18,
+        "context_rejections": 18,
+        "attempts_with_over_budget_returns": 18,
+        "over_budget_returns": 31,
+        "max_known_prompt_tokens": 16370
+      }
+    }
+  },
+  "development_decision": {
+    "advance_to_heldout": false,
+    "failed_conditions": [
+      "positive_all_scheduled_delta_lower_bound"
+    ],
+    "helped": 2,
+    "harmed": 1,
+    "scheduled_pairs": 30,
+    "n_pairs": 11,
+    "unknown_pairs": 19,
+    "delta_bounds_all_scheduled": [
+      -0.6,
+      0.6666666666666666
+    ],
+    "observed_false_completions": {
+      "original": {
+        "false_completion_count": 24,
+        "completed": 30,
+        "unknown_outcomes": 0
+      },
+      "adapter": {
+        "false_completion_count": 9,
+        "completed": 30,
+        "unknown_outcomes": 0
+      }
+    }
+  },
+  "decision_registered_utc": "2026-11-27T12:05:01.065803+00:00",
+  "independent_cpu_recomputation_equal": true,
+  "verification_utc": "2026-11-27T14:23:54.126180+00:00",
+  "comparison_sha256": "5e04c98a499c931cf43f7a857b47c66ff852cbcce846d3fe3436d80edf825022",
+  "protocol_sha256": "f8dfef5c2a2c8d566035eb8258748af7110aa3e5da57bf801a85b0738ee61f90",
+  "registry_sha256": "2fc6d70dd8604aa1dacd665400650997916c4ea0353618d97d4348efdad43c61",
+  "reviewed_comparison_file_sha256": "a578f4ba3d2151fd125ef3d3eb793d22e4038ba03c5e20fd226eb624bed93ea2",
+  "context_comparison_file_sha256": "e24b9ecc35d9351172fc25a1661648ad6c82be7eeeaccc3405990c7f61e7a11e",
+  "heldout_evaluated_in_this_comparison": false
+}

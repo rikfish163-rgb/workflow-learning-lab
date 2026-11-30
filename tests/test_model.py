@@ -7,6 +7,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import pytest
 
 from wll.model import ContextBudgetExceeded, LocalModel
+from wll.prompt_context import CONTEXT_POLICY, compact_observations
+from wll.protocol import fingerprint
 
 
 def _serve_model(ready, request_log, response_body, status):
@@ -150,6 +152,60 @@ def test_malformed_protocol_json_continues_to_raise(tmp_path, json_output):
         model = LocalModel(endpoint, "fixture-model", json_output=json_output)
         with pytest.raises(json.JSONDecodeError):
             model.generate([], 17)
+
+
+@pytest.mark.parametrize("body,exception", [
+    (b"invalid JSON", json.JSONDecodeError),
+    ({"usage": {"prompt_tokens": 40, "completion_tokens": 7, "total_tokens": 47}}, KeyError),
+])
+def test_prepared_response_parse_failure_retains_known_receipt_without_changing_error(tmp_path, body, exception):
+    messages = [{"role": "system", "content": "Use public tools."},
+                {"role": "user", "content": "Read ticket facts."}]
+    with _model_server(tmp_path, body) as (endpoint, request_log):
+        model = LocalModel(
+            endpoint, "fixture-model", max_tokens=32, context_tokens=4096,
+            context_policy=CONTEXT_POLICY, token_counter=lambda messages: 40,
+        )
+        with pytest.raises(exception) as caught:
+            model.generate(messages, 43)
+        sent = json.loads(request_log.read_text())["body"]["messages"]
+    error = caught.value
+    assert error.request_dispatched is True
+    assert error.context_preparation["messages_sha256"] == fingerprint(sent)
+    assert error.context_preparation["prepared_prompt_tokens"] == 40
+    assert sent == compact_observations(messages)[0]
+    if exception is KeyError:
+        assert error.usage == body["usage"] and error.usage_complete is True
+    else:
+        assert error.usage is None and error.usage_complete is False
+
+
+@pytest.mark.parametrize("usage,complete_flag,expected,complete", [
+    ({"prompt_tokens": True, "completion_tokens": 7, "total_tokens": 47}, None,
+     {"prompt_tokens": None, "completion_tokens": 7, "total_tokens": 47}, False),
+    ({"prompt_tokens": 40, "completion_tokens": -1, "total_tokens": 47}, None,
+     {"prompt_tokens": 40, "completion_tokens": None, "total_tokens": 47}, False),
+    ({"prompt_tokens": 40, "completion_tokens": "7", "total_tokens": 47}, None,
+     {"prompt_tokens": 40, "completion_tokens": None, "total_tokens": 47}, False),
+    ({"prompt_tokens": 40, "completion_tokens": 7, "total_tokens": 99}, None,
+     {"prompt_tokens": 40, "completion_tokens": 7, "total_tokens": 99}, False),
+    ({"prompt_tokens": 40, "completion_tokens": 7, "total_tokens": 47}, False,
+     {"prompt_tokens": 40, "completion_tokens": 7, "total_tokens": 47}, False),
+    ({"prompt_tokens": 40, "completion_tokens": 7, "total_tokens": 47}, True,
+     {"prompt_tokens": 40, "completion_tokens": 7, "total_tokens": 47}, True),
+])
+def test_http_failure_preserves_only_valid_counters_and_explicit_completeness(
+    tmp_path, usage, complete_flag, expected, complete,
+):
+    body = {"error": {"message": "private failure sentinel"}, "usage": usage}
+    if complete_flag is not None:
+        body["usage_complete"] = complete_flag
+    with _model_server(tmp_path, body, status=503) as (endpoint, _request_log):
+        with pytest.raises(urllib.error.HTTPError) as caught:
+            LocalModel(endpoint, "fixture-model").generate([], 17)
+    error = caught.value
+    assert error.request_dispatched is True and error.context_preparation is None
+    assert error.usage == expected and error.usage_complete is complete
 
 
 @pytest.mark.parametrize("json_output", [False, True])

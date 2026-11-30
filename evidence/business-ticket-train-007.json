@@ -1,0 +1,36 @@
+{
+  "schema_version": "wll-research-summary-v1",
+  "collection_id": "train-007",
+  "scope": "Observed Qwen3.5-9B first attempts on the frozen synthetic support-ticket training split",
+  "collection": {
+    "scheduled": 120,
+    "completed": 119,
+    "successes": 11,
+    "known_failures": 108,
+    "unknown_outcomes": 1,
+    "infrastructure_errors": 1,
+    "false_completion_count": 102,
+    "recovered_suffixes": 0
+  },
+  "replay": {
+    "verified_first_attempts": 11,
+    "verified_rows": 132,
+    "distinct_assistant_targets": 34,
+    "source_families": 9,
+    "model_calls": 0
+  },
+  "encoding_and_training": {
+    "context_limit_tokens": 4096,
+    "encoded_rows": 75,
+    "skipped_overlength_rows": 57,
+    "supervised_tokens": 2324,
+    "ticket_update_targets": 0,
+    "ticket_readback_targets": 0,
+    "optimizer_updates_completed": 50,
+    "microbatches_completed": 375,
+    "fresh_base_reload_passed": true,
+    "adapter_tensors_equal": true,
+    "heldout_workflow_effect_evaluated": false
+  },
+  "previous_batch_tool_heldout_result": "INCONCLUSIVE"
+}

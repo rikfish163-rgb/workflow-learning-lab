@@ -3,13 +3,18 @@
 `wll.vllm_gateway` supplies a Python standard-library HTTP gateway for a
 supervisor-owned vLLM worker. The default gateway address is
 `127.0.0.1:19001`, with the worker at `127.0.0.1:19002`.
-The interface is experimental.
+The interface is experimental. The gateway factory can be imported from the
+installed wheel outside the checkout, with no optional inference dependencies.
+The repository's GPU supervisor and benchmark scripts still run from a checkout.
 
 The supervisor obtains the idle ticket and shared GPU lock, verifies its
 registered plan and frozen source, starts the worker, and verifies the actual
 loaded-model receipt. It supplies the gateway's fixed model ID, backend
 identity, binding digests, and limits after those checks. The supervisor owns
 worker lifetime, GPU/process accounting, and persistence of gateway receipts.
+New serving registrations include `wll/inference_request.py` in the frozen
+source inventory. Historical serving receipts still describe the code that ran;
+register a fresh plan to run the updated supervisor.
 
 ## Factory and owner lifecycle
 
@@ -105,8 +110,8 @@ contract and generation-admission limit for an existing HTTP owner.
 
 ## HTTP and existing clients
 
-`POST /v1/chat/completions` reuses
-`scripts.career_streaming_service.validate_request`. Clients supply the fixed
+`POST /v1/chat/completions` uses `wll.inference_request.validate_request`,
+shared with the streaming service. Clients supply the fixed
 model, messages, output budget, temperature, seed, and streaming choice.
 The supported additional fields are `n=1` and
 `stream_options={"include_usage": true|false}` for streaming requests.
@@ -213,6 +218,8 @@ sequence numbers.
 | `known_prompt_tokens`, `known_completion_tokens`, `known_total_tokens` | Valid observed integer fields for closed upstream attempts |
 | `unknown_usage_requests` | Closed upstream attempts with incomplete or invalid final usage |
 | `failed_known_completion_tokens` | Observed completion-token costs for failed upstream attempts |
+| `context_budget_exceeded_requests` | Closed upstream attempts with an explicit context denial or known prompt plus reserve above the declared context |
+| `unknown_context_budget_requests` | Closed upstream attempts with no explicit context denial and insufficient usage to compare prompt plus reserve |
 | `accounting_complete` | Every recorded request has a closed row |
 | `token_cost_complete` | All upstream attempts are closed with valid complete final usage |
 | `status_counts`, `failure_codes`, `client_disconnections` | Closure classifications and observed delivery failures |
@@ -232,8 +239,10 @@ closure can coexist with incomplete token costs. Content timestamps and
 SSE event counts retain their transport meanings.
 
 Nonstream failures return sanitized JSON. Upstream HTTP failures preserve
-their error status where applicable, with observed usage retained. HTTP 400
-context-length failures map to `context_budget_exceeded` for `LocalModel`.
+their error status where applicable, with observed usage retained. Responses
+with observed `usage` also include `usage_complete`, preserving partial or invalid
+final coverage for `LocalModel` failure accounting. HTTP 400 context-length
+failures map to `context_budget_exceeded` for `LocalModel`.
 Transport and protocol errors use HTTP 502, and request deadlines use HTTP 504
 before streaming headers. Shutdown closes owned exchanges with
 `gateway_closed`.
@@ -247,7 +256,14 @@ remain transient transport data. Keep supervisor receipts and approved traces
 in the private run directory.
 
 Each row includes `json_constrained`, marking a validated JSON-object request
-selection. `admitted` and `upstream_attempted` record its execution coverage.
+selection. `requested_max_tokens` records the validated output reserve, and
+`max_context` records the declared context. `context_budget_exceeded` is true
+for an explicit context denial or known prompt plus reserve above that context.
+It is false when known usage fits and no denial occurred, and null when neither
+classification is known. A true denial flag does not imply known prompt usage
+or complete token cost.
+
+`admitted` and `upstream_attempted` record its execution coverage.
 The same row retains observed `usage`, `usage_complete`, `generation_seconds`,
 and `request_seconds` across successful, rejected, failed, and timed-out
 requests. Validation rejections have zero upstream attempts. Missing terminal

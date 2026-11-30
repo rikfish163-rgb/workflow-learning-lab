@@ -1,3 +1,5 @@
+import re
+
 SYSTEM_V1 = """You operate a simulated world of apps through a persistent Python REPL.
 Return one Python code block per turn, without markdown fences. Put reasoning in
 Python comments. Use print() to inspect results. Variables persist between turns.
@@ -238,6 +240,14 @@ TUTORIAL = [
     {"role": "assistant", "content": "apis.supervisor.complete_task()"},
     {"role": "user", "content": "Output:\nMarked the example task complete."},
 ]
+
+
+def extract_code(text: str) -> str:
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+    blocks = re.findall(r"```(?:python)?\s*\n(.*?)\n```", text, flags=re.S)
+    # One unambiguous code block is common for instruct models. Preserve raw text
+    # in the trace; multiple blocks remain a visible syntax/format failure.
+    return blocks[0].strip() if len(blocks) == 1 else text
 
 
 def initial_messages(task, version=DEFAULT_VERSION):

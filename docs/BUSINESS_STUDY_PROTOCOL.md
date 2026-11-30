@@ -342,7 +342,7 @@ The parent owns the frozen integration snapshot, model service, GPU0
 job and is not modified. A source change prevents dispatch from a stale comparison.
 The module never starts a model service or calls a customer system.
 
-## Unresolved admission inputs
+## Admission status when the batch-tool pilot closed
 
 The r3 source-bound references admit the full sixty-task held-out phase, not every
 train and development treatment task. The parent's old-default equivalence receipt
@@ -352,3 +352,122 @@ context-budget-excluded pairs. No business gate passed and no training collectio
 has run. The parent still owns the exact serving backend, final integration
 snapshot, and real-model dispatch. Local passing tests and CPU-only preparation do
 not establish business net benefit.
+
+## Adapter comparison
+
+The later `train-007` run yielded 11 verified first-attempt successes out of
+120 scheduled training tasks. Fresh replay produced 132 verified rows. The
+4,096-token encoding kept 75 rows and zero update or readback targets. The
+resulting adapter completed 50 optimizer updates and passed a fresh reload.
+[Collection and training summary](../evidence/business-ticket-train-007.json)
+
+The adapter comparison uses the original rank-16 checkpoint and the
+`train-007` checkpoint as its two arms. It uses the full frozen development or
+test partition and the original seed, generation budget, and business budget.
+Both arms use single-ticket tools. Each task starts in a new environment.
+The development result informs candidate selection. Claims about unseen
+scenarios require the separate test partition.
+
+Use `python3 -m scripts.run_business_adapter_evaluation --help` to inspect the
+entry point. Run `freeze` with both backend registrations before either arm
+starts. Run each arm with its ready loopback gateway and a new output directory.
+Run `compare` with both sealed arm directories to recompute the paired report.
+The report records missing or excluded pairs, first-attempt outcomes, and
+generation and tool costs. GPU loading, runtime, and cleanup come from the
+separate service receipts.
+
+`context_budget` reports the frozen context and generation reserve. For each arm
+it counts attempts and calls rejected for context, and attempts and valid-usage
+returns whose prompt plus reserve exceeds the budget. It also reports the largest
+known returned prompt, or `null` when usage is unavailable. The affected-pair
+counts identify which arm exceeded the budget. A pair can also have a separate
+receipt problem recorded in `pair_exclusions`.
+
+For real-model development runs, `development_decision` applies the rule recorded
+before the comparison. More matched first attempts must succeed only with the
+trained adapter than only with the original. The lower success-rate difference bound across all
+scheduled pairs must exceed zero, and observed false completions must not increase.
+The decision includes the matched and unknown pair counts and the observed false
+completion counts for each arm. Development and test outcomes have separate
+denominators.
+
+To freeze the `test` partition (also named `heldout`), supply the prior frozen
+real-model development comparison with `--development-comparison` and
+`--development-comparison-sha256`, plus its two sealed arm directories with
+`--development-original` and `--development-adapter`. The freezer recomputes
+admission from the sealed development runs. An aggregate report alone cannot
+admit held-out execution. The development comparison must schedule the full
+registered development partition and use the same protocol, registry, evaluation
+code, context policy, models, serving configuration, and serving runtime. A new
+service launch may provide new backend and worker receipts for the same models
+and configuration.
+
+Missing, mismatched, or non-passing development evidence blocks the freeze.
+Dispatch checks the admission recorded in the frozen comparison before
+contacting the gateway. `preflight` remains read-only and does not grant
+admission. `compare` can still read historical sealed runs, but development runs
+made with a different evaluator version cannot authorize new held-out work.
+These checks do not change past decisions or add model results.
+Both gateways must report the same serving runtime receipt and launch
+environment. A cooperative interruption seals a readable arm journal and its
+completed attempts. Unstarted or interrupted attempts remain unknown.
+
+### Context preparation
+
+The adapter entry point accepts `--context-policy`, `--context-policy-sha256`,
+and `--tokenizer` for a new comparison. The policy binds
+`observation-references-v1`, the serving tokenizer files and revision, the chat
+template options, and the existing context and generation capacities. Freeze
+the same policy for both arms before either starts. The benchmark plan and the
+paired report retain that policy.
+
+Each model request keeps the initial task and every assistant action in order.
+Public tool observations carry a sequential `observation_id`. The first
+occurrence carries its full JSON `value`. A repeated value carries an
+`observation_ref` to that first occurrence. JSON whitespace is compacted.
+
+The client counts the complete prepared prompt with the frozen tokenizer and
+the serving chat template. If the prompt would exceed the context with the
+full generation reserve, the client replaces older successful query or
+document search results with an explicit `omitted_read` marker. It keeps
+the most recent successful result for each of those tools, the four most
+recent observations, and every error, write and readback. Raw content and
+omitted observation numbers remain in the execution records.
+
+If the prepared prompt still exceeds the budget, the client records a
+context rejection before transport. Every returned prompt count must match
+the server's count. A mismatch retains the known generation cost and ends
+that attempt as an infrastructure error.
+
+`context_preparation` reports known preparation receipts for returned, rejected
+and failed requests. It includes raw and prepared prompt counts, observation
+references and omissions, the largest prepared prompt, and rejection stage.
+`generation_calls` and `requests_without_preparation` expose receipt coverage.
+`missing_preparation_by_outcome` includes historical failures and pending calls.
+Missing receipts leave `preparation_accounting_complete` false. Missing rejection
+stage is counted separately rather than inferred from local prompt size.
+These local counts are diagnostics, not additional server token cost.
+
+The client retains completed preparation on HTTP, transport and response-parsing
+failures without changing the exception type. Failure journals keep sanitized
+numeric usage when available. `request_dispatched=false` identifies a local
+context rejection before the HTTP opener runs. Upstream rejection without final
+usage has unknown token cost, even if its failed task has a known score.
+`cost.generation_usage_accounting=2` identifies this cost derivation. Historical
+snapshots without the marker are checked against their old derivation. Amended
+reports use current cost accounting without rewriting those snapshots or journals.
+The report's `analysis_source` retains separate executed and current package and
+entrypoint hashes.
+
+Successful reads returned inside a supported fenced block or completed thinking
+prefix use the same action extraction as execution when testing omission
+eligibility. The raw assistant text remains unchanged. Training exports from a
+context-prepared episode reconstruct the model's input from its raw history and
+recorded omissions, then keep the supervised action unchanged. The business
+exporter compares each reconstructed prefix with the capture in the same
+attempt's generation journal before admitting the episode to fresh replay and
+SFT. It checks the request digest, recorded omissions, prompt usage, and the
+frozen capacity and generation reserve. The check uses the captured receipt;
+it does not rerun the tokenizer or prove model quality. Historical collections
+without context preparation continue to use the unprepared-history path.
+[CPU coverage regression and training-length audit](DATA_AUDIT.md#cpu-回归晚段工具监督)

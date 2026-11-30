@@ -167,6 +167,9 @@ history 只包含全局递增的 `sequence`、事件名和 Unix 时间戳。
 结构或声明 input 校验失败返回 422。未知 job 返回 404。
 错误响应只包含固定错误 code。
 cancel 接受空 body 或 `{}`，对既有终态 job 返回原快照。
+活跃 job 接受取消后，状态查询、匹配的提交重试、取消重试和汇总都显示
+`cancelling`，直到写入终态。进程回收和报告校验仍记录在 `history` 和
+`process_cost` 中。
 
 ## 持久化、重启和执行所有权
 

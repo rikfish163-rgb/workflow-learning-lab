@@ -82,6 +82,43 @@ def test_budget_exhaustion_is_failure_not_silent_missing_row():
     assert result.termination == "step_budget"
 
 
+@pytest.mark.parametrize("max_steps", [1, 5])
+def test_environment_termination_stops_generation_without_claiming_completion(max_steps):
+    class Stopped(World):
+        termination_reason = None
+
+        def execute(self, code):
+            self.termination_reason = "request_budget_exceeded"
+            return "execution stopped"
+
+    class Counting(Model):
+        calls = 0
+
+        def generate(self, messages, seed):
+            self.calls += 1
+            return super().generate(messages, seed)
+
+    world, model = Stopped(), Counting()
+    episode = run_episode(TASK, lambda: world, model, max_steps=max_steps, seed=1)
+    assert model.calls == len(episode.steps) == 1
+    assert episode.termination == "request_budget_exceeded"
+    assert episode.success is False and world.closed
+
+
+def test_already_terminated_environment_is_scored_without_a_model_call():
+    class Stopped(World):
+        termination_reason = "time_budget_exceeded"
+
+    class Unused(Model):
+        def generate(self, messages, seed):
+            raise AssertionError("a stopped environment cannot request generation")
+
+    world = Stopped()
+    episode = run_episode(TASK, lambda: world, Unused(), max_steps=2, seed=1)
+    assert episode.steps == [] and episode.success is False
+    assert episode.termination == "time_budget_exceeded" and world.closed
+
+
 def test_world_is_closed_when_model_raises():
     world = World()
 

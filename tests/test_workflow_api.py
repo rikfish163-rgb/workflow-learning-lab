@@ -13,6 +13,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from textwrap import dedent
+from threading import Event
 
 import pytest
 
@@ -377,6 +378,52 @@ def test_bounded_dispatch_and_cancel_only_admitted_owned_jobs(tmp_path):
         next_job = submit(client, "after-cancel")
         assert wait_status(client, next_job["job_id"])["status"] == "completed"
         assert not (tmp_path / "markers" / "bounded-2.json").exists()
+
+
+def test_cancelling_status_survives_report_validation_and_matching_retries(tmp_path):
+    validation_started = Event()
+    finish_validation = Event()
+
+    def load_report(directory):
+        validation_started.set()
+        assert finish_validation.wait(timeout=8)
+        return read_report(directory)
+
+    state = tmp_path / "state"
+    runner = TrustedRunner(**cpu_configuration(tmp_path))
+    app = create_app(state, runner, max_concurrency=1, report_loader=load_report)
+    with TestClient(app) as client:
+        job = submit(client, "cancel-validating", "hold")
+        location = "/v1/workflows/" + job["job_id"]
+        cancel = location + "/cancel"
+        try:
+            marker(tmp_path, "cancel-validating")
+            response = client.post(cancel)
+            assert response.status_code == 200 and response.json()["status"] == "cancelling"
+            assert validation_started.wait(timeout=8)
+
+            pending = client.get(location).json()
+            assert pending["process_cost"]["pending_validations"] == 1
+            assert pending["status"] == "cancelling"
+            cancel_retry = client.post(cancel, json={})
+            assert cancel_retry.status_code == 200 and cancel_retry.json() == pending
+            admit_retry = client.post("/v1/workflows", json={
+                "request_id": "cancel-validating", "inputs": {"mode": "hold"},
+            })
+            assert admit_retry.status_code == 200 and admit_retry.json() == pending
+            counts = client.get("/v1/workflows").json()["counts"]
+            assert counts["cancelling"] == 1 and counts["validating"] == 0
+        finally:
+            finish_validation.set()
+
+        cancelled = wait_status(client, job["job_id"])
+        assert cancelled["status"] == "cancelled"
+        cost = cancelled["process_cost"]
+        assert cost["reaped_processes"] == cost["validation_calls"] == 1
+        assert cost["validation_failures"] == 0 and cost["accounting_complete"] is True
+    with TestClient(cpu_app(tmp_path)) as restarted:
+        assert restarted.get(location).json() == cancelled
+        assert restarted.post(cancel).json() == cancelled
 
 
 @pytest.mark.parametrize(

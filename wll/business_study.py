@@ -1042,6 +1042,10 @@ class _MeasuredWorld:
                      "initialized data, execution source, actual budget, or references differ")
         return self.world.completed()
 
+    @property
+    def termination_reason(self):
+        return getattr(self.world, "termination_reason", None)
+
     def execute(self, action):
         return self.world.execute(action)
 

@@ -189,9 +189,7 @@ def completed_sft(tmp_path, monkeypatch, request):
     service_root = tmp_path / "service" if separate_snapshots else tmp_path
     if separate_snapshots:
         source_root = Path(__file__).resolve().parents[1]
-        sources = set(sft.SOURCE_FILES) | set(pilot.SOURCE_FILES) | {
-            "wll/__init__.py", pilot.STREAM_SOURCE_FILE,
-        }
+        sources = {"wll/__init__.py", *sft.SOURCE_FILES, *pilot.SOURCE_FILES, *pilot.STREAM_SOURCE_FILES}
         for root in (training_root, service_root):
             for name in sources:
                 destination = root / name

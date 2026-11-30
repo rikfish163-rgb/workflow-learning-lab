@@ -32,7 +32,7 @@ SOURCE_FILES = (
 MODEL_ID = "qwen35-9b-career-baseline-001"
 ADAPTER_MODEL_PREFIX = "qwen35-9b-career-sft"
 STREAM_SOURCE_FILE = "scripts/career_streaming_service.py"
-STREAM_SOURCE_FILES = (STREAM_SOURCE_FILE, "wll/protocol.py")
+STREAM_SOURCE_FILES = (STREAM_SOURCE_FILE, "wll/inference_request.py", "wll/protocol.py")
 DEFAULT_JOB_WALL_SECONDS = 3600
 MAX_STREAM_JOB_WALL_SECONDS = 7200
 

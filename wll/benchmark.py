@@ -43,7 +43,8 @@ def build_plan(task_ids, *, model_id, environment_id, expected_backend, seeds=(1
                request_timeout=180, prompt_version=DEFAULT_VERSION,
                excluded_scenarios=(), min_scenarios=4, min_success_rate=0.1,
                max_success_rate=0.9, evidence_scope="real_model",
-               purpose="baseline_calibration", workflow_memory=None, json_output=False):
+               purpose="baseline_calibration", workflow_memory=None, json_output=False,
+               context_management=None, source_identity=None):
     """Freeze identifiers before loading descriptions or executing any task."""
     plan = {
         "schema_version": PLAN_VERSION,
@@ -72,6 +73,10 @@ def build_plan(task_ids, *, model_id, environment_id, expected_backend, seeds=(1
     }
     if workflow_memory is not None:
         plan["workflow_memory"] = workflow_memory
+    if context_management is not None:
+        plan["context_management"] = context_management
+    if source_identity is not None:
+        plan["source_identity"] = source_identity
     _require(type(json_output) is bool, "json_output must be a boolean")
     if json_output:
         plan["budget"]["json_output"] = True
@@ -85,9 +90,9 @@ def validate_plan(plan):
         "model_id", "environment_id", "appworld_revision", "expected_backend",
         "excluded_scenarios", "budget", "calibration_gate",
     }
-    _require(type(plan) is dict and set(plan) in (
-        fields, fields | {"workflow_memory"},
-    ), "invalid benchmark plan fields")
+    _require(type(plan) is dict and fields <= set(plan)
+             and set(plan) <= fields | {"workflow_memory", "context_management", "source_identity"},
+             "invalid benchmark plan fields")
     _require(plan["schema_version"] == PLAN_VERSION and plan["evidence_scope"] in SCOPES
              and plan["purpose"] in PURPOSES, "invalid benchmark protocol")
     if plan["purpose"] == "baseline_calibration":
@@ -95,6 +100,12 @@ def validate_plan(plan):
     else:
         _require(plan["split"] in {"train", "dev", "test"},
                  "first-attempt comparison requires a frozen scenario partition")
+    if "source_identity" in plan:
+        source = plan["source_identity"]
+        _require(type(source) is dict and set(source) == {"code_sha256", "entrypoint_sha256"}
+                 and all(type(value) is str and len(value) == 64
+                         and all(char in "0123456789abcdef" for char in value)
+                         for value in source.values()), "invalid frozen source identity")
     memory = plan.get("workflow_memory")
     if memory is not None:
         _require(type(memory) is dict and set(memory) == {"bank_sha256", "registration"}
@@ -138,6 +149,15 @@ def validate_plan(plan):
     _require(_finite(budget["temperature"]) and budget["temperature"] <= 2
              and _finite(budget["request_timeout"]) and budget["request_timeout"] > 0
              and budget["prompt_version"] in SYSTEMS, "invalid generation configuration")
+    context = plan.get("context_management")
+    if context is not None:
+        from .prompt_context import CONTEXT_POLICY
+
+        _require(type(context) is dict and context.get("policy") == CONTEXT_POLICY
+                 and type(context.get("context_tokens")) is int
+                 and context["context_tokens"] > budget["max_tokens"]
+                 and context.get("reserved_generation_tokens") == budget["max_tokens"],
+                 "invalid frozen context configuration")
     gate = plan["calibration_gate"]
     _require(type(gate) is dict and set(gate) == {
         "min_scenarios", "min_success_rate", "max_success_rate",
@@ -185,6 +205,16 @@ class _ObservedModel:
         self.record = record
         self.calls = 0
         self.memory = memory
+        self.context_policy = getattr(model, "context_policy", None)
+
+    def _failure_metadata(self, error):
+        context = getattr(error, "context_preparation", None)
+        return {
+            "request_dispatched": getattr(error, "request_dispatched", None),
+            "usage": getattr(error, "usage", None),
+            "usage_complete": getattr(error, "usage_complete", False),
+            **({"context_preparation": context} if context is not None else {}),
+        }
 
     def generate(self, messages, seed):
         index = self.calls
@@ -225,16 +255,18 @@ class _ObservedModel:
         started = time.monotonic()
         try:
             result = self.model.generate(messages, seed=seed)
-        except ContextBudgetExceeded:
+        except ContextBudgetExceeded as error:
             self.record({
                 "event": "generation_rejected", "generation_index": index,
                 "reason": "context_budget", "elapsed_seconds": time.monotonic() - started,
+                **self._failure_metadata(error),
             })
             raise
         except BaseException as error:
             self.record({
                 "event": "generation_failed", "generation_index": index,
                 "error_type": type(error).__name__, "elapsed_seconds": time.monotonic() - started,
+                **self._failure_metadata(error),
             })
             raise
         valid_usage = type(result) is dict and all(
@@ -248,14 +280,27 @@ class _ObservedModel:
             "completion_tokens": result["completion_tokens"] if valid_usage else None,
             "usage_valid": valid_usage, "backend_matches": backend_matches,
             "elapsed_seconds": time.monotonic() - started,
+            **({"context_preparation": result["context_preparation"]}
+               if type(result) is dict and "context_preparation" in result else {}),
         })
         _require(valid_usage, "model response usage is unavailable")
         _require(backend_matches, "inference backend differs from the frozen plan")
         _require(result["completion_tokens"] <= self.max_tokens, "response exceeds token budget")
+        if self.context_policy is not None:
+            context = result.get("context_preparation")
+            _require(type(context) is dict
+                     and context.get("policy") == self.context_policy
+                     and context.get("prepared_prompt_tokens") == result["prompt_tokens"],
+                     "prepared token count differs from the serving tokenizer")
         _require(type(result.get("text")) is str
                  and (result.get("format_error") is None or type(result["format_error"]) is str),
                  "invalid model response format")
         return result
+
+
+def execution_source_sha256():
+    """Fingerprint the package sources used by the runner and its environments."""
+    return fingerprint({path.name: path.read_text() for path in Path(__file__).parent.glob("*.py")})
 
 
 def run_benchmark(plan, plan_sha256, tasks, model, world_factory, *, output,
@@ -263,6 +308,10 @@ def run_benchmark(plan, plan_sha256, tasks, model, world_factory, *, output,
     """Use the normal runner, with fresh environments and no recovery retries."""
     validate_plan(plan)
     _require(fingerprint(plan) == plan_sha256, "frozen benchmark plan hash differs")
+    code_sha256 = execution_source_sha256()
+    if "source_identity" in plan:
+        _require(plan["source_identity"]["code_sha256"] == code_sha256,
+                 "executed package differs from the frozen source identity")
     tasks = list(tasks)
     _require([task.task_id for task in tasks] == plan["task_ids"]
              and all(task.split == plan["split"] and task.scenario_id == task.task_id.rsplit(
@@ -273,6 +322,13 @@ def run_benchmark(plan, plan_sha256, tasks, model, world_factory, *, output,
              and model.timeout == plan["budget"]["request_timeout"]
              and getattr(model, "json_output", False) == plan["budget"].get("json_output", False),
              "model configuration differs")
+    context = plan.get("context_management")
+    _require(
+        (context is None and getattr(model, "context_policy", None) is None)
+        or (context is not None and getattr(model, "context_policy", None) == context["policy"]
+            and getattr(model, "context_tokens", None) == context["context_tokens"]),
+        "model context configuration differs from the frozen plan",
+    )
     memory_identity = plan.get("workflow_memory")
     _require((memory is None and memory_identity is None) or (
         memory is not None and memory_identity == {
@@ -289,8 +345,7 @@ def run_benchmark(plan, plan_sha256, tasks, model, world_factory, *, output,
     manifest = {
         "status": "running", "plan_sha256": plan_sha256, "journal_version": JOURNAL_VERSION,
         "task_metadata_sha256": fingerprint([asdict(task) for task in tasks]),
-        "code_sha256": fingerprint({
-            path.name: path.read_text() for path in Path(__file__).parent.glob("*.py")}),
+        "code_sha256": code_sha256,
         "resource_cost": resource_cost,
     }
     atomic_json(output / "manifest.json", manifest)
@@ -397,6 +452,10 @@ class _ObservedWorld:
     def completed(self):
         return self.world.completed()
 
+    @property
+    def termination_reason(self):
+        return getattr(self.world, "termination_reason", None)
+
     def evaluate(self):
         self.record({"event": "evaluation_started"})
         started = time.monotonic()
@@ -438,6 +497,35 @@ def _percentile(values, fraction):
     return ordered[max(0, math.ceil(len(ordered) * fraction) - 1)]
 
 
+def _generation_token_cost_complete(event):
+    kind = event.get("event")
+    if kind == "generation_returned":
+        return event["usage_valid"]
+    if kind == "generation_rejected" and event.get("request_dispatched") is False:
+        return True
+    return kind in {"generation_failed", "generation_rejected"} and event.get("usage_complete") is True
+
+
+def _snapshot_cost(cost, saved_cost, events):
+    """Derive the old cost view only to validate an unchanged historical snapshot."""
+    if "generation_usage_accounting" in saved_cost:
+        return cost
+    returns = [event for event in events if event["event"] == "generation_returned"]
+    legacy = {key: value for key, value in cost.items() if key != "generation_usage_accounting"}
+    legacy.update({
+        "known_prompt_tokens": sum(event["prompt_tokens"] for event in returns if event["usage_valid"]),
+        "known_completion_tokens": sum(event["completion_tokens"] for event in returns if event["usage_valid"]),
+        "token_cost_complete": (cost["pending_generation_calls"] == cost["generation_failures"] == 0
+                                and all(event["usage_valid"] for event in returns)),
+        "interpretation": "Returned-response tokens include failed attempts. Missing responses "
+                          "have unknown token cost. Execution requests count action dispatches. "
+                          "Pending evaluations have unknown latency. "
+                          "Native worker counts and closure receipts come from private journals. "
+                          "Resource costs are caller-supplied receipts.",
+    })
+    return legacy
+
+
 def report_benchmark(directory):
     """Recompute from the frozen plan and journals, including unfinished calls."""
     directory = Path(directory)
@@ -446,6 +534,9 @@ def report_benchmark(directory):
     plan_sha = fingerprint(plan)
     manifest = json.loads((directory / "manifest.json").read_text())
     _require(manifest["plan_sha256"] == plan_sha, "saved plan hash differs")
+    if "source_identity" in plan:
+        _require(manifest["code_sha256"] == plan["source_identity"]["code_sha256"],
+                 "saved package differs from the frozen source identity")
     tasks = [Task(**row) for row in json.loads((directory / "tasks.json").read_text())]
     _require(fingerprint([asdict(task) for task in tasks]) == manifest["task_metadata_sha256"]
              and [task.task_id for task in tasks] == plan["task_ids"],
@@ -597,6 +688,21 @@ def report_benchmark(directory):
                              or (not event["usage_valid"] and event[name] is None),
                              "invalid returned usage")
                 returned.append(event)
+            elif "usage" in event or "usage_complete" in event or "request_dispatched" in event:
+                dispatched = event.get("request_dispatched")
+                usage = event.get("usage")
+                complete = event.get("usage_complete", False)
+                _require(dispatched is None or type(dispatched) is bool,
+                         "invalid failed request dispatch state")
+                _require(type(complete) is bool, "invalid failure usage completeness")
+                _require(usage is None or (type(usage) is dict and set(usage) == {
+                    "prompt_tokens", "completion_tokens", "total_tokens",
+                } and all(value is None or (type(value) is int and value >= 0)
+                          for value in usage.values())), "invalid failure usage")
+                _require(not complete or (usage is not None
+                         and all(value is not None for value in usage.values())
+                         and usage["total_tokens"] == usage["prompt_tokens"] + usage["completion_tokens"]),
+                         "invalid complete failure usage")
     step_groups = {index: [] for index in attempts}
     for row in steps:
         index = row["attempt_index"]
@@ -624,6 +730,10 @@ def report_benchmark(directory):
                  and row["episode"]["steps"] == step_groups[index], "episode provenance differs")
         for name in ("max_steps", "max_tokens", "temperature", "prompt_version"):
             _require(episode.metadata.get(name) == plan["budget"][name], "episode budget differs")
+        context = plan.get("context_management")
+        _require(episode.metadata.get("context_policy") == (
+            context["policy"] if context is not None else None
+        ), "episode context policy differs")
         _require(episode.metadata.get("environment_id") == plan["environment_id"],
                  "episode environment differs")
         _require(not episode.steps or episode.metadata.get("backend") == plan["expected_backend"],
@@ -662,9 +772,12 @@ def report_benchmark(directory):
         gate_status, reasons = "not_applicable", []
     elif plan["evidence_scope"] == "synthetic_cpu":
         gate_status = "harness_only"
-    unknown_cost = any(row["status"] in {"pending", "generation_failed"}
-                       or (row["status"] == "generation_returned" and not row["usage_valid"])
-                       for row in calls.values())
+    unknown_cost = any(not _generation_token_cost_complete(row) for row in calls.values())
+    known_usage = [
+        {name: row[name] for name in ("prompt_tokens", "completion_tokens")}
+        if row["status"] == "generation_returned" and row["usage_valid"] else row.get("usage") or {}
+        for row in calls.values()
+    ]
     environment_costs = [row["cost"] for row in environments.values()
                          if row["cost"] is not None]
     worker_costs = [cost["worker_cost"] for cost in environment_costs
@@ -713,13 +826,13 @@ def report_benchmark(directory):
             "attempt_p95": _percentile([row["elapsed_seconds"] for row in finished.values()], 0.95),
         },
         "cost": {
+            "generation_usage_accounting": 2,
             "generation_calls": len(calls), "generation_returns": len(returned),
             "generation_failures": generation_counts["generation_failed"],
             "generation_rejections": generation_counts["generation_rejected"],
             "pending_generation_calls": generation_counts["pending"],
-            "known_prompt_tokens": sum(row["prompt_tokens"] for row in returned if row["usage_valid"]),
-            "known_completion_tokens": sum(
-                row["completion_tokens"] for row in returned if row["usage_valid"]),
+            "known_prompt_tokens": sum(row.get("prompt_tokens") or 0 for row in known_usage),
+            "known_completion_tokens": sum(row.get("completion_tokens") or 0 for row in known_usage),
             "token_cost_complete": not unknown_cost,
             "generated_steps": len(steps), "replayed_steps": 0,
             "observed_generation_seconds": sum(latencies), "observed_study_seconds": study_wall,
@@ -762,8 +875,10 @@ def report_benchmark(directory):
             "observed_environment_validation_seconds": sum(
                 cost.get("validation_seconds", 0) for cost in environment_costs),
             "external_resource_cost": manifest.get("resource_cost"),
-            "interpretation": "Returned-response tokens include failed attempts. Missing responses "
-                              "have unknown token cost. Execution requests count action dispatches. "
+            "interpretation": "Known tokens include returned responses and observed failure usage. "
+                              "Only explicit pre-dispatch rejections have known zero server cost. "
+                              "Missing failure usage or historical dispatch state leaves cost unknown. "
+                              "Execution requests count action dispatches. "
                               "Pending evaluations have unknown latency. "
                               "Native worker counts and closure receipts come from private journals. "
                               "Resource costs are caller-supplied receipts.",

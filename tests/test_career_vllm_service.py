@@ -241,7 +241,7 @@ def test_normal_prepare_rejects_invalid_runtime_launch_settings(candidate, field
 
 
 def test_source_inventory_binds_gateway_and_its_request_validator():
-    assert {"wll/vllm_gateway.py", "scripts/career_streaming_service.py"} <= set(service.SOURCE_FILES)
+    assert {"wll/vllm_gateway.py", "wll/inference_request.py"} <= set(service.SOURCE_FILES)
     assert "vllm/v1/worker/gpu/model_runner.py" in service.RUNTIME_FILES["vllm"]
     assert "vllm/v1/worker/gpu_model_runner.py" not in service.RUNTIME_FILES["vllm"]
 

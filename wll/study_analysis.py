@@ -277,7 +277,7 @@ def _journal(path):
     return [json.loads(line) for line in raw.splitlines()]
 
 
-def _verify_snapshot(path, report, purpose):
+def _verify_snapshot(path, report, purpose, events):
     if not path.exists():
         return False
     saved = _object(path, "saved benchmark report")
@@ -296,9 +296,10 @@ def _verify_snapshot(path, report, purpose):
                      "saved benchmark report calibration gate differs")
     if "cost" in saved:
         _require(type(saved["cost"]) is dict, "invalid saved benchmark cost")
-        for name in (*_COST_NUMBERS, *_COST_FLAGS, "business_tools", "external_resource_cost"):
+        snapshot_cost = benchmark._snapshot_cost(report["cost"], saved["cost"], events)
+        for name in (*_COST_NUMBERS, *_COST_FLAGS, "business_tools", "external_resource_cost", "generation_usage_accounting"):
             if name in saved["cost"]:
-                _require(fingerprint(saved["cost"][name]) == fingerprint(report["cost"].get(name)),
+                _require(fingerprint(saved["cost"][name]) == fingerprint(snapshot_cost.get(name)),
                          f"saved benchmark report cost {name} differs")
         if "workflow_memory" in saved["cost"]:
             memory = saved["cost"]["workflow_memory"]
@@ -340,12 +341,12 @@ def _load_source(comparison, name, directory, task_metadata_sha=None):
                  "first-attempt source has an applicable calibration gate")
     _require(report["recovered_suffixes"] == 0 and report["cost"]["replayed_steps"] == 0,
              "comparison source includes recovery work")
-    snapshot = _verify_snapshot(directory / "report.json", report, plan["purpose"])
+    events = _journal(directory / "events.jsonl")
+    snapshot = _verify_snapshot(directory / "report.json", report, plan["purpose"], events)
     tasks = json.loads((directory / "tasks.json").read_text())
     _require([(task["task_id"], task["scenario_id"], task["split"]) for task in tasks]
              == [(task, task.rsplit("_", 1)[0], comparison["partition"])
                  for task in comparison["task_ids"]], f"arm {name} task metadata membership differs")
-    events = _journal(directory / "events.jsonl")
     episodes = _journal(directory / "episodes.jsonl")
     records = _scheduled(comparison)
     for record in records:
@@ -650,7 +651,6 @@ def _cost(raw, events, journal_version, outcomes, *, memory_on=False):
         else None,
     }
     counts = Counter(event["event"] for event in events)
-    returns = [event for event in events if event["event"] == "generation_returned"]
     environments = [event["cost"] for event in events
                     if event["event"] == "environment_finished" and event["cost"] is not None]
     native = [row for row in environments if type(row.get("worker_cost")) is dict]
@@ -670,15 +670,22 @@ def _cost(raw, events, journal_version, outcomes, *, memory_on=False):
     started, finished = counts["attempt_started"], counts["attempt_finished"]
     schedule_finished = available and started == finished == outcomes["scheduled"]
     execution_accounting = available and journal_version >= 3
-    usage_records = sum(event["usage_valid"] for event in returns)
-    generation_results = (len(returns) + counts["generation_failed"]
-                          + counts["generation_rejected"])
+    generations = [event for event in events if event["event"] in {
+        "generation_returned", "generation_failed", "generation_rejected",
+    }]
+    local_rejections = sum(
+        event["event"] == "generation_rejected" and event.get("request_dispatched") is False
+        for event in generations
+    )
+    costed_calls = sum(benchmark._generation_token_cost_complete(event) for event in generations)
+    usage_records = costed_calls - local_rejections
+    generation_results = len(generations)
     cost["coverage"] = {
         "scheduled_attempts": outcomes["scheduled"], "observed_attempts": started,
         "finished_attempts": finished, "all_scheduled_attempts_finished": schedule_finished,
         "token_usage_records": usage_records,
         "generation_calls_with_unknown_usage": (
-            counts["generation_started"] - usage_records - counts["generation_rejected"]),
+            counts["generation_started"] - costed_calls),
         "generation_latency_records": generation_results,
         "generation_latency_complete_observed_calls": (
             available and generation_results == counts["generation_started"]),

@@ -470,10 +470,15 @@ class WorkflowService:
     def _view(self, row):
         events = self._events(row["job_id"])
         last = events[-1]
+        status = _EVENT_STATUS[last["event"]]
+        if status == "validating" and any(
+            event["event"] == "cancel_requested" for event in events
+        ):
+            status = "cancelling"
         return {
             "schema_version": "wll-workflow-status-experimental-v1",
             "job_id": row["job_id"], "request_id": row["request_id"],
-            "status": _EVENT_STATUS[last["event"]],
+            "status": status,
             "error_code": last["data"].get("error_code"),
             "result": last["data"].get("result"),
             "process_cost": _process_cost(events),

@@ -7,8 +7,12 @@ touching protected data or a model. No score from this file is a model result.
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
+import subprocess
+import sys
+import types
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -26,6 +30,7 @@ from wll.business_scenarios import (
     freeze_business_registry,
     load_business_registry,
 )
+from wll.prompt_context import CONTEXT_POLICY, CONTEXT_SCHEMA
 from wll.protocol import fingerprint
 from wll.ticket_workflow import business_environment_registration
 
@@ -347,6 +352,8 @@ def test_dispatch_reaches_the_original_runner_with_the_frozen_plan(tmp_path, mon
     model = captured["model"]
     assert (model.model_id, model.max_tokens, model.temperature, model.timeout,
             model.json_output) == ("registered-model", 1024, 0, 180, False)
+    assert (model.context_policy, model.context_tokens, model.token_counter) == (None, None, None)
+    assert "context_management" not in plan and "source_identity" not in plan
     assert Path(captured["output"]) == Path(inputs.request.output_dir)
     assert callable(captured["factory"])
 
@@ -389,3 +396,283 @@ def test_public_source_snapshot_freezes_the_120_task_roster(tmp_path):
     assert plan["task_ids"] == inputs.collection["task_ids"]
     assert plan["budget"] == inputs.contract["fixed_budgets"]["generation"]
     assert plan["budget"]["json_output"] is False
+
+
+REVISION = "fixture-base-revision"
+LEGACY_PLAN_KEYS = {
+    "appworld_revision", "budget", "calibration_gate", "environment_id", "evidence_scope",
+    "excluded_scenarios", "expected_backend", "model_id", "purpose", "schema_version", "seeds",
+    "split", "task_ids",
+}
+LEGACY_SUMMARY_KEYS = {
+    "backend_file_sha256", "backend_verified_live", "collection_sha256", "dispatch",
+    "environment_id", "evidence_scope", "experimental_batch_updates", "harness_only",
+    "json_output", "model_id", "model_repo", "plan_path", "plan_sha256", "planned_attempts",
+    "protocol_contract_sha256", "reference_plans_are_training_inputs", "registry_sha256",
+    "scenario_count", "seeds", "split", "status", "task_count",
+}
+
+
+def _with_context(tmp_path, *, policy_mutator=None, backend_mutator=None, **options):
+    """Add the opt-in policy and CPU fixture tokenizer assets to the frozen inputs."""
+    tmp_path.mkdir(exist_ok=True)
+    inputs = _inputs(
+        tmp_path, backend_mutator={"revision": REVISION, **(backend_mutator or {})}, **options,
+    )
+    tokenizer = tmp_path / "tokenizer"
+    tokenizer.mkdir()
+    files = {}
+    for name in ("tokenizer.json", "tokenizer_config.json", "chat_template.jinja"):
+        (tokenizer / name).write_text(f"CPU fixture for {name}")
+        files[name] = hashlib.sha256((tokenizer / name).read_bytes()).hexdigest()
+    policy = {
+        "schema_version": CONTEXT_SCHEMA, "policy": CONTEXT_POLICY,
+        "context_tokens": 16384, "reserved_generation_tokens": 1024,
+        "tokenizer": {"model_repo": entry.MODEL_REPO, "revision": REVISION, "files_sha256": files},
+        "template": dict(business_study.SERVING_TEMPLATE),
+    }
+    if policy_mutator is not None:
+        policy = policy_mutator(policy)
+    path = tmp_path / "context-policy.json"
+    request = replace(
+        inputs.request, context_policy_path=str(path),
+        context_policy_sha256=_write_json(path, policy), tokenizer_path=str(tokenizer),
+    )
+    return replace(inputs, request=request), policy
+
+
+def _source_identity():
+    return {
+        "code_sha256": business_study._source_identity()[0],
+        "entrypoint_sha256": hashlib.sha256(Path(entry.__file__).read_bytes()).hexdigest(),
+    }
+
+
+def _refused(request):
+    with pytest.raises(entry.CollectionRefused) as error:
+        entry.run_collection(request)
+    assert not Path(request.plan_path).exists()
+    return error.value
+
+
+def _fake_transformers():
+    """Harness-only tokenizer runtime. Its character counts are not model tokens."""
+    loads = []
+
+    class Qwen2TokenizerFast:
+        is_fast = True
+
+        def apply_chat_template(self, messages, **options):
+            return "".join(message["content"] for message in messages)
+
+        def __call__(self, text, **options):
+            return {"input_ids": list(text)}
+
+    class AutoTokenizer:
+        @staticmethod
+        def from_pretrained(path, **options):
+            loads.append((path, options))
+            return Qwen2TokenizerFast()
+
+    return types.SimpleNamespace(AutoTokenizer=AutoTokenizer), loads
+
+
+def test_legacy_freeze_adds_no_context_or_source_keys(tmp_path):
+    inputs = _inputs(tmp_path)
+    result = entry.run_collection(inputs.request)
+    plan = json.loads(Path(inputs.request.plan_path).read_text())
+    assert set(plan) == LEGACY_PLAN_KEYS
+    assert set(result) == LEGACY_SUMMARY_KEYS
+
+
+def test_context_freeze_binds_policy_and_source_to_the_unchanged_roster(tmp_path, monkeypatch):
+    monkeypatch.setitem(sys.modules, "transformers", None)
+    (tmp_path / "legacy").mkdir()
+    legacy = _inputs(tmp_path / "legacy")
+    entry.run_collection(legacy.request)
+    legacy_plan = json.loads(Path(legacy.request.plan_path).read_text())
+    inputs, policy = _with_context(tmp_path / "context")
+    result = entry.run_collection(inputs.request)
+    plan = json.loads(Path(inputs.request.plan_path).read_text())
+
+    assert plan["context_management"] == policy
+    assert plan["source_identity"] == _source_identity()
+    assert plan["expected_backend"] == inputs.backend
+    assert plan["expected_backend"]["revision"] == policy["tokenizer"]["revision"]
+    shared = LEGACY_PLAN_KEYS - {"expected_backend"}
+    assert {key: plan[key] for key in shared} == {key: legacy_plan[key] for key in shared}
+    assert set(plan) == LEGACY_PLAN_KEYS | {"context_management", "source_identity"}
+    assert plan["task_ids"] == inputs.collection["task_ids"] and len(plan["task_ids"]) == 120
+    assert plan["seeds"] == [41] and plan["budget"] == GENERATION
+    assert result["plan_sha256"] == fingerprint(plan)
+    assert result["context_policy_sha256"] == inputs.request.context_policy_sha256
+    assert result["source_identity"] == plan["source_identity"]
+    assert set(result) == LEGACY_SUMMARY_KEYS | {"context_policy_sha256", "source_identity"}
+
+
+@pytest.mark.parametrize("field", ["context_policy_path", "context_policy_sha256", "tokenizer_path"])
+def test_partial_context_arguments_refuse_before_the_plan(tmp_path, field):
+    inputs, _ = _with_context(tmp_path)
+    error = _refused(replace(inputs.request, **{field: None}))
+    assert error.code == "context_policy_not_verified"
+    assert "frozen policy and tokenizer directory" in error.reason
+
+
+def test_changed_context_assets_refuse_before_the_plan(tmp_path):
+    inputs, _ = _with_context(tmp_path)
+    assert _refused(replace(inputs.request, context_policy_sha256="0" * 64)).code == (
+        "context_policy_not_verified")
+    (Path(inputs.request.tokenizer_path) / "tokenizer.json").write_text("changed")
+    error = _refused(inputs.request)
+    assert error.code == "context_policy_not_verified"
+    assert "tokenizer assets" in error.reason
+
+
+@pytest.mark.parametrize("mutation", [
+    lambda policy: {**policy, "context_tokens": 8192},
+    lambda policy: {**policy, "reserved_generation_tokens": 512},
+    lambda policy: {**policy, "template": {**policy["template"], "enable_thinking": True}},
+    lambda policy: {**policy, "tokenizer": {**policy["tokenizer"], "model_repo": "other/model"}},
+    lambda policy: {**policy, "policy": "full-history"},
+])
+def test_context_policy_must_match_the_frozen_envelope(tmp_path, mutation):
+    inputs, _ = _with_context(tmp_path, policy_mutator=mutation)
+    assert _refused(inputs.request).code == "context_policy_not_verified"
+
+
+def test_context_policy_must_match_the_contract_context_capacity(tmp_path):
+    def wider(contract):
+        return {**contract, "fixed_budgets": {**contract["fixed_budgets"], "context_tokens": 32768}}
+
+    inputs, _ = _with_context(tmp_path, contract_mutator=wider)
+    assert _refused(inputs.request).code == "context_policy_not_verified"
+
+
+@pytest.mark.parametrize("revision", ["other-revision", None])
+def test_context_policy_revision_must_match_the_backend(tmp_path, revision):
+    inputs, _ = _with_context(tmp_path, backend_mutator={"revision": revision})
+    error = _refused(inputs.request)
+    assert error.code == "context_policy_not_verified"
+    assert "revision" in error.reason
+
+
+def test_changed_source_cannot_reuse_a_frozen_context_plan(tmp_path, monkeypatch):
+    inputs, _ = _with_context(tmp_path)
+    frozen = entry.run_collection(inputs.request)["plan_sha256"]
+    updated = tmp_path / "collector.py"
+    updated.write_text(Path(entry.__file__).read_text() + "\n# changed entry point\n")
+    with monkeypatch.context() as patch:
+        patch.setattr(entry, "__file__", str(updated))
+        with pytest.raises(entry.CollectionRefused) as error:
+            entry.run_collection(inputs.request)
+        assert error.value.code == "changed_frozen_input"
+    with monkeypatch.context() as patch:
+        patch.setattr(business_study, "_source_identity", lambda: ("0" * 64, {}))
+        with pytest.raises(entry.CollectionRefused) as error:
+            entry.run_collection(inputs.request)
+        assert error.value.code == "changed_frozen_input"
+    assert fingerprint(json.loads(Path(inputs.request.plan_path).read_text())) == frozen
+    assert entry.run_collection(inputs.request)["plan_sha256"] == frozen
+
+
+def test_legacy_plan_does_not_bind_the_entry_point(tmp_path, monkeypatch):
+    inputs = _inputs(tmp_path)
+    frozen = entry.run_collection(inputs.request)["plan_sha256"]
+    updated = tmp_path / "collector.py"
+    updated.write_text(Path(entry.__file__).read_text() + "\n# changed entry point\n")
+    monkeypatch.setattr(entry, "__file__", str(updated))
+    assert entry.run_collection(inputs.request)["plan_sha256"] == frozen
+
+
+def test_context_dispatch_counts_with_the_frozen_local_tokenizer(tmp_path, monkeypatch):
+    """Harness only. The fake tokenizer proves wiring, not actual token counts."""
+    inputs, policy = _with_context(tmp_path, freeze_only=False)
+    module, loads = _fake_transformers()
+    monkeypatch.setitem(sys.modules, "transformers", module)
+    captured = {}
+
+    def fake_run(plan, plan_sha, tasks, model, world_factory, *, output):
+        captured.update(plan=plan, plan_sha=plan_sha, model=model, tasks=tasks)
+        return {
+            "run_status": "finished", "scheduled": 120, "attempted": 120, "completed": 120,
+            "successes": 0, "known_failures": 120, "infrastructure_errors": 0,
+            "interrupted_attempts": 0, "unstarted": 0, "unknown_outcomes": 0,
+            "success_bounds_all_scheduled": [0, 0], "calibration_gate": {"status": "failed"},
+        }
+
+    monkeypatch.setattr(entry, "_probe_backend", lambda endpoint, model_id, backend: [model_id])
+    monkeypatch.setattr(benchmark, "run_benchmark", fake_run)
+    result = entry.run_collection(inputs.request)
+
+    assert loads == [(inputs.request.tokenizer_path,
+                      {"local_files_only": True, "trust_remote_code": False})]
+    model, plan = captured["model"], captured["plan"]
+    assert (model.context_policy, model.context_tokens) == (CONTEXT_POLICY, 16384)
+    assert model.token_counter([{"role": "user", "content": "abcd"}]) == 4
+    assert plan["context_management"] == policy
+    assert plan["source_identity"] == _source_identity()
+    assert captured["plan_sha"] == result["plan_sha256"] == fingerprint(plan)
+    assert len(captured["tasks"]) == 120
+    assert result["context_policy_sha256"] == inputs.request.context_policy_sha256
+
+
+def test_context_dispatch_refuses_without_the_tokenizer_runtime(tmp_path, monkeypatch):
+    inputs, _ = _with_context(tmp_path, freeze_only=False)
+    monkeypatch.setitem(sys.modules, "transformers", None)
+    probes = []
+    monkeypatch.setattr(entry, "_probe_backend", lambda *args: probes.append(args))
+    error = _refused(inputs.request)
+    assert error.code == "context_policy_not_verified"
+    assert "local tokenizer" in error.reason
+    assert probes == []
+    assert not Path(inputs.request.output_dir).exists()
+
+
+def _context_argv(request):
+    return [
+        *_argv(request, freeze_only=True),
+        "--context-policy", request.context_policy_path,
+        "--context-policy-sha256", request.context_policy_sha256,
+        "--tokenizer", request.tokenizer_path,
+    ]
+
+
+def test_main_freezes_context_flags_without_the_tokenizer_runtime(tmp_path, monkeypatch, capsys):
+    monkeypatch.setitem(sys.modules, "transformers", None)
+    inputs, policy = _with_context(tmp_path)
+    assert entry.main(_context_argv(inputs.request)) == 0
+    receipt = json.loads(capsys.readouterr().out)
+    assert receipt["status"] == "frozen"
+    assert receipt["context_policy_sha256"] == inputs.request.context_policy_sha256
+    plan = json.loads(Path(inputs.request.plan_path).read_text())
+    assert plan["context_management"] == policy
+
+
+@pytest.mark.parametrize("flag", ["--context-policy", "--context-policy-sha256", "--tokenizer"])
+def test_main_blocks_a_missing_companion_context_flag(tmp_path, capsys, flag):
+    inputs, _ = _with_context(tmp_path)
+    argv = _context_argv(inputs.request)
+    index = argv.index(flag)
+    del argv[index:index + 2]
+    assert entry.main(argv) == entry.BLOCKED_EXIT
+    blocked = json.loads(capsys.readouterr().out)
+    assert (blocked["status"], blocked["code"]) == ("blocked", "context_policy_not_verified")
+    assert not Path(inputs.request.plan_path).exists()
+
+
+def test_help_and_imports_do_not_load_the_tokenizer_runtime(monkeypatch, capsys):
+    monkeypatch.setitem(sys.modules, "transformers", None)
+    with pytest.raises(SystemExit) as error:
+        entry.main(["--help"])
+    assert error.value.code == 0
+    assert "--context-policy-sha256" in capsys.readouterr().out
+    program = (
+        "import sys; sys.path.insert(0, sys.argv[1]); sys.modules['transformers'] = None; "
+        "import wll.prompt_context, scripts.run_business_training_collection, "
+        "scripts.run_business_adapter_evaluation"
+    )
+    completed = subprocess.run(
+        [sys.executable, "-I", "-c", program, str(ROOT)], capture_output=True, text=True,
+        check=False,
+    )
+    assert completed.returncode == 0, completed.stderr

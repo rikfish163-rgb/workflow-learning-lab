@@ -36,7 +36,7 @@ python3 -m scripts.audit_career_data \
   --tokenizer-path /local/tokenizer
 ```
 
-已有编码也可直接提供。
+已有编码和逐行核算回执可直接在 CPU 上审计。
 `encoding-audit` 使用 `scripts.career_9b_sft.encode_rows` 生成的逐行核算格式。
 训练 plan 提供时，审计从其登记路径读取编码、audit 与 encoding spec，
 并验证这些文件的摘要。
@@ -46,9 +46,10 @@ python3 -m scripts.audit_career_data \
   --rows /private/export \
   --encoded /private/prepared/encoded.jsonl \
   --encoding-audit /private/prepared/audit.json \
-  --tokenizer-path /local/tokenizer \
   --max-length 4096
 ```
+
+添加 `--tokenizer-path /local/tokenizer` 可重编码并逐数组核对已有编码。
 
 退出码 `0` 表示提供证据对应的检查通过，`1` 表示审计发现语义或一致性错误，
 `2` 表示参数、文件、JSON 或可选依赖无法使用。
@@ -111,7 +112,7 @@ result = audit_export(
 | 场景覆盖 | 已允许训练场景数、实际场景数、计划场景及任务数、计划 task/seed 对数、每场景行数与 episode 数分布 |
 | 来源覆盖 | 模型、backend、采集 plan、文档引用来源的基数，来源标识仅用于内部计数 |
 | Episode 覆盖 | manifest episode 数、包含训练行的 episode 数、无训练行的 provenance 数、不同任务与 task/seed 对数、每 episode 行数分布 |
-| 动作覆盖 | 公开工具调用计数、不同工具数、规范化 JSON 动作基数、无法解析或不支持的目标数 |
+| 动作覆盖 | 原始行的公开工具目标计数、不同工具数、规范化 JSON 动作基数、无法解析或不支持的目标数 |
 | 完整行重复 | 对完整、有序的 `(role, content)` 历史和最终目标进行精确比较，报告不同完整行数、重复组数、组内行数和额外重复行数 |
 | 重复目标文本 | 单独比较最终目标的原始文本，保留空白差异，报告相同的计数项 |
 | Token 分布 | 完整、保留、超长行各自的 input、prompt、supervised token 数，包含 count、total、minimum、maximum、mean、p50、p90、p95、p99 |
@@ -128,6 +129,9 @@ result = audit_export(
 `repeated_target_distinct_context_excess_rows` 等于不同完整行数减去不同目标文本数，
 表示在去掉完整重复之后，同一目标仍出现于多个上下文的数量。
 不同 episode 的序列化摘要可以包含相同历史，因此同时报告 task/seed 身份和内容重复。
+
+文档引用计数兼容原始工具响应和 `observation-references-v1` 的编号 `value` 响应。
+`observation_ref` 不增加来源身份，多个训练行中的相同来源也只计一次。
 
 输出仅含固定字段、数值、布尔状态、检查名称及公开工具名称。
 原始 instruction、action、observation、source 路径、模型标识、
@@ -173,11 +177,52 @@ manifest、proof 与 evidence 的 source identity 和 evidence 文件摘要需�
 | tokenizer 与原始行 | 每个完整原始行在长度筛选前完成因果 mask 和 `enable_thinking=False` prefix 检查 |
 | tokenizer 与已有编码 | 额外逐数组核对已有编码与重编码结果，并核对编码 receipt |
 
+`diversity.actions.public_tool_counts` 统计原始行中的公开工具目标。
+`diversity.actions.public_tool_length_selection` 为这些工具报告 `kept_rows` 和
+`skipped_overlength_rows`。某工具的目标全部超长时，其条目中的 `kept_rows` 为 `0`。
+`min_context_tokens_for_one_row` 和 `min_context_tokens_for_all_rows` 分别给出
+至少保留一行和保留全部原始行所需的最小长度。它们是该工具所有观测行（含超长行）
+完整模板输入长度的最小值和最大值，包含目标动作及模板结束 token；等于上限时保留。
+未观测到的工具没有条目。这两个阈值不是推理侧的提示长度，也不估算 GPU 显存。
+`diversity.scenarios.length_selection` 使用 `kept_rows` 和 `skipped_overlength_rows`
+报告原始行中每个场景族的计数。
+列表按保留行数、超长行数排序，省略场景标识。
+
+两项长度筛选统计来自通过核对的逐行编码回执，或成功的 tokenizer 重编码。
+仅提供原始行或仅提供 encoded 行时，两项均为 `null`。
+`tokens.measurement_source` 标明统计来源。已有编码的核对结果见
+`checks.encoding_accounting` 和 `checks.encoded_source_alignment`。
+
+历史业务采集 `train-007` 的逐行回执在 4,096 token 上限保留了 75/132 行。
+工单读取、写入和读回目标分别保留 0/8、0/3、0/3。
+该业务导出可核对编码计数和 mask。完整来源审计使用
+`export_career_sft` 的 supervisor 和重放凭据契约，因此该历史业务包仍会报告
+`actor_content_boundary`、`replay_proof_readable` 和 `replay_evidence_pin` 失败。
+[历史采集聚合](../evidence/business-ticket-train-007.json)
+
+筛选原因可以在训练分区上定位。先核对逐行编码回执或用冻结 tokenizer 重编码，
+再对照每类工具的原始行数与实际保留量。上调长度前还需单独核验目标 GPU 的
+训练显存和成本。即便多保留了监督目标，是否改善工作流首次成功率仍需另做对照。
+
 没有可用的完整 token 证据时，`all_raw_causal_targets` 为 `null`。
 已有编码缺失的超长行仍需要 tokenizer 重编码才能验证其 mask。
 全体行超长时，报告会保留所有原始行的 token 分布和零保留行计数。
 模板或 prefix 错误会使重编码检查失败。
 `status=passed` 需要结合 `unverified_checks` 和 token 证据范围解读。
+
+## CPU 回归：晚段工具监督
+
+```bash
+python3 -m pytest -q tests/test_prepare_business_training.py::test_actor_observation_references_retain_late_train_targets_at_4096
+```
+
+用同一条合成训练轨迹和确定性的字节 tokenizer，对比原始与引用化历史的完整行编码。
+在 4,096 token 的训练上限下，原始历史保留 3/7 行，引用化后保留 6/7 行。
+晚段 `ticket_get`、`ticket_update`、`ticket_readback` 目标各从 0/1 变为 1/1。
+最后的 `finish` 仍超长：它之前的唯一读回观察完整保留，没有靠截断过关。
+测试逐项核对保留行的目标 token 不变，且整个前缀都被 mask。
+这是对实际行导出与编码逻辑的夹具回归，不是 Qwen tokenizer 测量、对 `train-007`
+的重新编码，也不代表模型效果提升。
 
 ## 测试
 

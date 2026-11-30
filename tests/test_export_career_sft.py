@@ -133,6 +133,32 @@ def test_frozen_suite_subset_exports_with_its_predeclared_scenario_roles(tmp_pat
         )
 
 
+def test_historical_collection_report_remains_unchanged_during_export_and_audit(collection, tmp_path):
+    from scripts.audit_career_data import audit_export
+
+    run = collection[0]
+    report_path = run / "report.json"
+    historical = json.loads(report_path.read_text())
+    historical["cost"].pop("generation_usage_accounting")
+    historical["cost"]["interpretation"] = (
+        "Returned-response tokens include failed attempts. Missing responses "
+        "have unknown token cost. Execution requests count action dispatches. "
+        "Pending evaluations have unknown latency. "
+        "Native worker counts and closure receipts come from private journals. "
+        "Resource costs are caller-supplied receipts."
+    )
+    report_path.write_text(json.dumps(historical))
+    before = {path: path.read_bytes() for path in run.iterdir() if path.is_file()}
+    output = tmp_path / "legacy-export"
+    receipt = export_collection(collection, output)
+    assert receipt["verified_first_attempts"] == 8
+    evidence = read_evidence(output)
+    assert evidence["source_cost"]["benchmark"]["generation_usage_accounting"] == 2
+    audited = audit_export(output, source_run=run)
+    assert audited["status"] == "passed" and audited["checks"]["frozen_source"] is True
+    assert {path: path.read_bytes() for path in before} == before
+
+
 @pytest.mark.parametrize("collection", ["ticket-json-v1", "ticket-json-v2"], indirect=True)
 def test_export_replays_complete_workflows_and_keeps_validation_outside_messages(
     tmp_path, collection,

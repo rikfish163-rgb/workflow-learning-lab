@@ -1,0 +1,43 @@
+name: CPU checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  cpu-checks:
+    runs-on: ubuntu-latest
+    env:
+      CUDA_VISIBLE_DEVICES: ""
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project dependencies
+        run: python3 -m pip install -e '.[dev,api,mcp]'
+      - name: Check Python source
+        run: python3 -m ruff check .
+      - name: Run CPU tests
+        run: python3 -m pytest
+      - name: Smoke-test the installed gateway wheel
+        run: |
+          python3 -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/wheels" .
+          python3 -m venv "$RUNNER_TEMP/wheel-env"
+          "$RUNNER_TEMP/wheel-env/bin/pip" install --no-index --no-deps "$RUNNER_TEMP"/wheels/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/wheel-env/bin/python" -I - <<'PY'
+          from wll.vllm_gateway import VLLMGateway, create_server
+
+          gateway = VLLMGateway(
+              model_id="synthetic-cpu", backend={"kind": "synthetic_cpu"},
+              plan_sha256="1" * 64, source_sha256="2" * 64, worker_receipt_sha256="3" * 64,
+          )
+          with create_server(gateway, port=0) as server:
+              assert server.server_address[0] == "127.0.0.1"
+          PY

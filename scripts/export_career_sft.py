@@ -19,7 +19,7 @@ from scripts.career_9b_sft import (
     validate_dataset,
 )
 from scripts.inspect_training_assets import file_sha256
-from wll.benchmark import _ObservedWorld, report_benchmark
+from wll.benchmark import _ObservedWorld, _snapshot_cost, report_benchmark
 from wll.protocol import Episode, fingerprint
 from wll.runner import ReplayMismatch, run_episode
 from wll.storage import atomic_json
@@ -85,7 +85,10 @@ def _validate_ticket_cost(cost, environment_id, *, complete=False):
             "setup_requests", "execution_close_calls", "cleanup_calls", "validation_calls"))
         or cost["validation_status"] != "scored"
         or cost["execution_closed"] is not True or cost["cleanup_verified"] is not True
-        or cost["worker_exit_code"] != 0 or cost["worker_cost_complete"] is not True
+        # A generation that crossed the wall leaves the worker ended by its alarm.
+        or (cost["worker_exit_code"] != 0
+            and cost.get("terminal_reason") != "time_budget_exceeded")
+        or cost["worker_cost_complete"] is not True
         or cost["outcome_unknown"] is not False or cost["transport_errors"] != 0
         or cost["dispatch_requests"] != cost["dispatch_responses"]
         or worker_requests != cost["dispatch_requests"]
@@ -251,7 +254,9 @@ def export(run, environment_registration, split_manifest, split_sha, output, *, 
     report = report_benchmark(run)
     saved_report = json.loads((run / "report.json").read_text())
     plan = json.loads((run / "plan.json").read_text())
-    if (report != saved_report or report["evidence_scope"] != "real_model"
+    events = [json.loads(line) for line in (run / "events.jsonl").read_text().splitlines()]
+    snapshot = {**report, "cost": _snapshot_cost(report["cost"], saved_report["cost"], events)}
+    if (snapshot != saved_report or report["evidence_scope"] != "real_model"
             or report["run_status"] != "finished"
             or plan["split"] != "train"
             or plan["environment_id"] != registration["environment_id"]
@@ -263,7 +268,6 @@ def export(run, environment_registration, split_manifest, split_sha, output, *, 
             or not {task.rsplit("_", 1)[0] for task in plan["task_ids"]} <= set(
                 split["allowed_train_scenarios"])):
         raise ValueError("complete real-model collection and its frozen scenario scopes are required")
-    events = [json.loads(line) for line in (run / "events.jsonl").read_text().splitlines()]
     outcomes = {event["attempt_index"]: event for event in events
                 if event["event"] == "attempt_finished"}
     episodes = [row for row in (

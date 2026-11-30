@@ -1236,6 +1236,11 @@ class TicketEnvironment:
             self._stop_for_budget("time_budget_exceeded")
         return self._declared_complete
 
+    @property
+    def termination_reason(self) -> str | None:
+        """Expose execution termination separately from a completion declaration."""
+        return None if self._terminal_reason == "active" else self._terminal_reason
+
     def _close_execution(self) -> None:
         if self._execution_close_attempted:
             if self._close_error is not None:
@@ -1252,7 +1257,11 @@ class TicketEnvironment:
                 return
             if self._cost["outcome_unknown"]:
                 self._worker.abort(timeout=max(0.001, deadline - time.monotonic()))
-            else:
+            elif not (time.monotonic() >= self._deadline
+                      and self._worker.process.poll() is not None):
+                # Otherwise a generation crossed the wall and the isolated worker
+                # has already ended by its own alarm. No dispatch is outstanding,
+                # so its last reported cost is complete and the attempt failed on time.
                 self._request(
                     {"op": "close"}, timeout=max(0.001, graceful_deadline - time.monotonic()),
                 )
